@@ -2,7 +2,7 @@
 title: "Pottery Workshop"
 description: "Modelez votre propre chef-d'œuvre marocain avec des artisans locaux à Kasbat Souss — argile, techniques ancestrales, thé et barbecue."
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png"
-price: "350"
+price: "250"
 duration: "2 heures"
 category: "cultural"
 sitemap:
