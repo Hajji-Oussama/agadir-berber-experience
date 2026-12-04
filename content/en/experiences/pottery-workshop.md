@@ -8,10 +8,9 @@ category: "cultural"
 sitemap:
   loc: "/en/experiences/pottery-workshop"
 ---
-
 :trust-badges
 
-:image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782845437/40f1c7d1-7c38-4087-b2d1-e59322322d92_ntrzfd.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782846124/e5c7404f-38aa-4925-9285-31548523e248.png"]'}
+:social-embed{platform="instagram" id="DaX04hIsX87"}
 
 ## Overview
 
@@ -42,7 +41,8 @@ It's slower, quieter and more personal than any sightseeing stop. You'll create 
 
 **4. Mint Tea & BBQ.** Celebrate your masterpiece with a traditional feast, laughter and stories in the courtyard.
 
-:social-embed{platform="instagram" id="DaX04hIsX87"}
+:image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782845437/40f1c7d1-7c38-4087-b2d1-e59322322d92_ntrzfd.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782846124/e5c7404f-38aa-4925-9285-31548523e248.png"]'}
+
 
 ## What's Included & Excluded
 
