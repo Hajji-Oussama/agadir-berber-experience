@@ -14,16 +14,22 @@
 </template>
 
 <script setup lang="ts">
+import { createLogger } from '~/utils/logger'
+import { runSafeAsync } from '~/composables/useSafeAsync'
+
+const logger = createLogger('layouts/admin')
+const runtimeConfig = useRuntimeConfig()
+const googleAdsId = String(runtimeConfig.public.googleAdsId || 'AW-18442780708')
+
 const isChecking = ref(true)
 const isAuthenticated = ref(false)
 
 async function checkSession(): Promise<boolean> {
-  try {
-    const res = await $fetch<{ authenticated: boolean }>('/api/admin/auth/check')
-    return res?.authenticated === true
-  } catch {
-    return false
-  }
+  const { data } = await runSafeAsync(
+    () => $fetch<{ authenticated: boolean }>('/api/admin/auth/check'),
+    { context: 'layouts/admin', fnName: 'checkSession', fallback: { authenticated: false } },
+  )
+  return data?.authenticated === true
 }
 
 function setAuthenticated(value: boolean): void {
@@ -40,6 +46,10 @@ provide('admin-auth', {
 })
 
 onMounted(async () => {
+  if (import.meta.client && googleAdsId) {
+    ;(window as unknown as Record<string, unknown>)[`ga-disable-${googleAdsId}`] = true
+  }
+  logger.info('onMounted', 'Checking admin studio session')
   setAuthenticated(await checkSession())
   isChecking.value = false
 })

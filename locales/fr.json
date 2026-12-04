@@ -164,6 +164,76 @@
     "subtitle": "Histoires, conseils et savoir local d'Agadir.",
     "read_more": "Lire la suite",
     "recent_articles": "Articles récents",
-    "empty": "Aucun article pour le moment"
+    "empty": "Aucun article pour le moment",
+    "featured": "À la une",
+    "sort_label": "Trier les articles",
+    "sort_newest": "Plus récents",
+    "sort_oldest": "Plus anciens",
+    "load_more": "Charger plus d'articles",
+    "offline_notice": "Vous semblez hors ligne. Reconnectez-vous pour charger plus d'articles.",
+    "no_results": "Aucun article ne correspond à cette catégorie.",
+    "reset_filters": "Réinitialiser",
+    "categories": {
+      "all": "Tous",
+      "guides": "Guides",
+      "travel-tips": "Conseils Voyage",
+      "food-culture": "Cuisine & Culture",
+      "desert-adventures": "Désert & Aventures"
+    }
+  },
+  "services_page": {
+    "seo_title": "Expériences & Excursions Agadir | Réservation Directe",
+    "seo_description": "Réservez quad, buggy, balade à cheval, chameau, cuisine marocaine et poterie à Agadir directement avec des guides locaux — tarifs transparents sans intermédiaires.",
+    "eyebrow": "Aventures Amazighes Authentiques",
+    "title": "Nos Expériences à Agadir",
+    "subtitle": "Tarifs locaux fixes et transparents avec transfert gratuit depuis Agadir & Taghazout, sans commission d'agence.",
+    "explore_details": "Voir les détails",
+    "book_whatsapp": "Réserver sur WhatsApp",
+    "sort_label": "Trier les expériences",
+    "sort_recommended": "Recommandées",
+    "sort_price_asc": "Prix croissant",
+    "sort_price_desc": "Prix décroissant",
+    "categories": {
+      "all": "Toutes",
+      "desert": "Désert & Dunes",
+      "beach": "Océan & Plage",
+      "ocean": "Océan & Plage",
+      "adventure": "Désert & Dunes",
+      "cultural": "Cuisine & Artisanat"
+    },
+    "guide_eyebrow": "Guide Rapide",
+    "guide_title": "Quelle Expérience Vous Correspond ?",
+    "guide_subtitle": "Indécis ? Trouvez en quelques secondes l'activité adaptée à votre séjour à Agadir.",
+    "guides": {
+      "adrenaline_title": "Adrénaline & Dunes",
+      "adrenaline_desc": "Traversez dunes côtières et pistes forestières en quad automatique ou en buggy biplace.",
+      "adrenaline_cta": "Quad & Buggy",
+      "culture_title": "Cuisine & Artisanat",
+      "culture_desc": "Explorez le Souk El Had avec notre cheffe ou modelez votre poterie à Kasbat Souss.",
+      "culture_cta": "Cuisine & Poterie",
+      "sunset_title": "Coucher de Soleil & Familles",
+      "sunset_desc": "Balade à cheval sur la plage atlantique ou méharée conviviale avec thé à la menthe & BBQ.",
+      "sunset_cta": "Cheval & Chameau"
+    },
+    "logistics_eyebrow": "Camp de Base Kasbat Souss",
+    "logistics_title": "Transfert Gratuit & Logistique Claire",
+    "logistics_subtitle": "Chaque excursion inclut le transfert aller-retour climatisé — paiement sur place et annulation gratuite.",
+    "basecamp_label": "Point de Départ",
+    "basecamp_value": "Complexe Artisanal Kasbat Souss, Bensergaw, Agadir 80000",
+    "pickup_label": "Transfert Hôtel Gratuit",
+    "pickup_value": "Inclus depuis tous les hôtels et surf camps d'Agadir, Anza, Tamraght & Taghazout",
+    "cancellation_label": "Réservation Flexible",
+    "cancellation_value": "Aucun prépaiement requis — annulation ou report gratuit jusqu'à 24h avant",
+    "concierge_cta": "Demander un Groupe Privé",
+    "map_title": "Camp de Base Kasbat Souss — Agadir",
+    "empty": "Aucune expérience disponible pour le moment.",
+    "no_results": "Aucune expérience ne correspond à cette catégorie.",
+    "reset_filters": "Voir toutes les expériences",
+    "retry": "Réessayer"
+  },
+  "currency_toast": {
+    "EUR": "Prix affichés en EUR (€)",
+    "USD": "Prix affichés en USD ($)",
+    "MAD": "Prix affichés en MAD"
   }
 }

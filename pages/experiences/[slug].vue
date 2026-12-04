@@ -8,12 +8,17 @@ import ContentBookingCard from '~/components/content/BookingCard.vue'
 import ContentImageGallery from '~/components/content/ImageGallery.vue'
 import ContentInfoAlert from '~/components/content/InfoAlert.vue'
 import ContentMapEmbed from '~/components/content/MapEmbed.vue'
+import ContentPrice from '~/components/content/Price.vue'
+import ContentProseTd from '~/components/content/ProseTd.vue'
+import ContentProseP from '~/components/content/ProseP.vue'
+import ContentProseLi from '~/components/content/ProseLi.vue'
+import ContentProseStrong from '~/components/content/ProseStrong.vue'
 
 const route = useRoute()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const { handleBooking } = useBooking()
-const { formatPrice } = useCurrency()
 import siteConfig from '~/data/siteConfig.json'
+import { runSafeAsync } from '~/composables/useSafeAsync'
 import {
   generateExperienceSchema,
   extractFaqItems,
@@ -34,6 +39,11 @@ const mdcComponents = {
   'image-gallery': ContentImageGallery,
   'info-alert': ContentInfoAlert,
   'map-embed': ContentMapEmbed,
+  price: ContentPrice,
+  td: ContentProseTd,
+  p: ContentProseP,
+  li: ContentProseLi,
+  strong: ContentProseStrong,
 }
 
 const slug = computed(() => {
@@ -45,15 +55,28 @@ const contentPath = computed(() => `/${locale.value}/experiences/${slug.value}`)
 
 const { data: experience } = await useAsyncData(
   `experience-${contentPath.value}`,
-  () => queryContent(contentPath.value).findOne().catch(() => null)
+  async () => {
+    const { data } = await runSafeAsync(
+      () => queryContent(contentPath.value).findOne(),
+      { context: 'ExperienceDetailPage', fnName: 'fetchExperience', fallback: null },
+    )
+    return data ?? null
+  },
 )
 
 const { data: otherExperiences } = await useAsyncData(
   `other-exp-${contentPath.value}`,
-  () => queryContent(`/${locale.value}/experiences`)
-    .where({ _path: { $ne: contentPath.value } })
-    .limit(3)
-    .find()
+  async () => {
+    const { data } = await runSafeAsync(
+      () =>
+        queryContent(`/${locale.value}/experiences`)
+          .where({ _path: { $ne: contentPath.value } })
+          .limit(3)
+          .find(),
+      { context: 'ExperienceDetailPage', fnName: 'fetchOtherExperiences', fallback: [] },
+    )
+    return data ?? []
+  },
 )
 
 useSeoMeta({
@@ -117,6 +140,38 @@ useHead(() => {
   }
   return { script: scripts }
 })
+
+const heroCtaRef = ref<HTMLElement | null>(null)
+const isHeroCtaVisible = ref(true)
+const stickyMobileCtaActive = useState<boolean>('stickyMobileCtaActive', () => false)
+let heroObserver: IntersectionObserver | null = null
+
+watch(isHeroCtaVisible, (visible) => {
+  stickyMobileCtaActive.value = !visible && Boolean(experience.value)
+})
+
+onMounted(() => {
+  if (!heroCtaRef.value || typeof IntersectionObserver === 'undefined') return
+  heroObserver = new IntersectionObserver(
+    ([entry]) => {
+      isHeroCtaVisible.value = entry.isIntersecting
+    },
+    { threshold: 0.1 },
+  )
+  heroObserver.observe(heroCtaRef.value)
+})
+
+function categoryLabel(cat?: string): string {
+  if (!cat) return ''
+  const key = `services_page.categories.${cat}`
+  const translated = t(key)
+  return translated === key ? cat : translated
+}
+
+onBeforeUnmount(() => {
+  stickyMobileCtaActive.value = false
+  heroObserver?.disconnect()
+})
 </script>
 
 <template>
@@ -125,21 +180,25 @@ useHead(() => {
     <section class="experience-hero" :style="{ backgroundImage: `url(${experience.image})` }">
       <div class="experience-hero-overlay"></div>
       <div class="container experience-hero-content">
-        <NuxtLink :to="$localePath('/#services')" class="experience-back">
-          <i class="fas fa-arrow-left experience-back-icon"></i>
-          {{ $t('nav.services') }}
-        </NuxtLink>
+        <div class="experience-hero-top">
+          <NuxtLink :to="$localePath('/services')" class="experience-back">
+            <AppIcon name="arrow-left" class="experience-back-icon" />
+            {{ $t('nav.services') }}
+          </NuxtLink>
 
-        <div class="experience-badge" v-if="experience.category">{{ experience.category }}</div>
+          <div class="experience-badge" v-if="experience.category">
+            {{ categoryLabel(experience.category) }}
+          </div>
+        </div>
         <h1 class="experience-title">{{ experience.title }}</h1>
         <p class="experience-subtitle">{{ experience.description }}</p>
 
         <div class="experience-hero-meta">
-          <span class="experience-price">{{ formatPrice(experience.price) }}</span>
-          <span class="experience-duration"><i class="far fa-clock"></i> {{ experience.duration }}</span>
-          <a :href="bookingUrl" target="_blank" rel="noopener noreferrer" class="experience-book" @click.prevent="handleBooking(experience)">
-            <i class="fab fa-whatsapp"></i>
-            Book Now via WhatsApp
+          <UiPriceDisplay :price="experience.price" size="lg" class="experience-price" />
+          <span class="experience-duration"><AppIcon name="clock" /> {{ experience.duration }}</span>
+          <a ref="heroCtaRef" :href="bookingUrl" target="_blank" rel="noopener noreferrer" class="experience-book" @click.prevent="handleBooking(experience)">
+            <AppIcon name="whatsapp" />
+            {{ $t('services.book_now') }}
           </a>
         </div>
       </div>
@@ -166,13 +225,13 @@ useHead(() => {
         <div class="experience-cta-info">
           <h2>{{ experience.title }}</h2>
           <div class="experience-cta-meta">
-            <span class="experience-price">{{ formatPrice(experience.price) }}</span>
-            <span class="experience-duration"><i class="far fa-clock"></i> {{ experience.duration }}</span>
+            <UiPriceDisplay :price="experience.price" size="lg" class="experience-price" />
+            <span class="experience-duration"><AppIcon name="clock" /> {{ experience.duration }}</span>
           </div>
         </div>
         <a :href="bookingUrl" target="_blank" rel="noopener noreferrer" class="experience-book" @click.prevent="handleBooking(experience)">
-          <i class="fab fa-whatsapp"></i>
-          Book Now via WhatsApp
+          <AppIcon name="whatsapp" />
+          {{ $t('services.book_now') }}
         </a>
       </div>
     </section>
@@ -195,18 +254,38 @@ useHead(() => {
             <div class="other-card-body">
               <h3>{{ exp.title }}</h3>
               <div class="other-card-meta">
-                <span class="other-price">{{ formatPrice(exp.price) }}</span>
-                <span class="other-duration"><i class="far fa-clock"></i> {{ exp.duration }}</span>
+                <UiPriceDisplay :price="exp.price" size="md" class="other-price" />
+                <span class="other-duration"><AppIcon name="clock" /> {{ exp.duration }}</span>
               </div>
               <span class="other-card-link">
                 {{ locale === 'ar' ? 'عرض التفاصيل' : locale === 'fr' ? 'Voir les détails' : 'View Details' }}
-                <i class="fas fa-arrow-right other-card-arrow"></i>
+                <AppIcon name="arrow-right" class="other-card-arrow" />
               </span>
             </div>
           </NuxtLink>
         </div>
       </div>
     </section>
+    <!-- Sticky Mobile Booking Bar -->
+    <div
+      class="sticky-mobile-cta"
+      :class="{ 'sticky-mobile-cta--visible': !isHeroCtaVisible }"
+      :aria-hidden="isHeroCtaVisible"
+    >
+      <div class="sticky-mobile-cta__price">
+        <UiPriceDisplay :price="experience.price" size="md" class="sticky-mobile-cta__value" />
+      </div>
+      <a
+        :href="bookingUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sticky-mobile-cta__btn"
+        @click.prevent="handleBooking(experience)"
+      >
+        <AppIcon name="whatsapp" />
+        {{ $t('services.book_now') }}
+      </a>
+    </div>
   </main>
 
   <main v-else class="page-container container">
@@ -268,6 +347,14 @@ useHead(() => {
   }
 }
 
+.experience-hero-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-bottom: 1.35rem;
+}
+
 .experience-back {
   display: inline-flex;
   align-items: center;
@@ -277,7 +364,6 @@ useHead(() => {
   font-size: 0.85rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-bottom: 2.5rem;
   transition: color 0.3s ease;
 
   &:hover {
@@ -297,11 +383,10 @@ useHead(() => {
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(8px);
   color: var(--accent);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  margin-bottom: 1.2rem;
 }
 
 .experience-title {
@@ -347,7 +432,7 @@ useHead(() => {
   font-size: 0.95rem;
   font-weight: 300;
 
-  i {
+  .app-icon {
     color: var(--accent);
   }
 }
@@ -371,7 +456,7 @@ useHead(() => {
   transition: all 0.3s ease;
   box-shadow: 0 10px 30px rgba(37, 211, 102, 0.35);
 
-  i {
+  .app-icon {
     font-size: 1.25rem;
   }
 
@@ -661,7 +746,7 @@ useHead(() => {
           font-size: 0.85rem;
           font-weight: 300;
 
-          i {
+          .app-icon {
             margin-right: 0.3rem;
             color: var(--accent);
           }
@@ -688,6 +773,85 @@ useHead(() => {
 [dir="rtl"] {
   .other-card .other-card-arrow {
     transform: scaleX(-1);
+  }
+}
+
+.sticky-mobile-cta {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .experience-page {
+    padding-bottom: 6.5rem;
+  }
+
+  .sticky-mobile-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: rgba(10, 14, 26, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(201, 168, 124, 0.25);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+
+  .sticky-mobile-cta--visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sticky-mobile-cta__price {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .sticky-mobile-cta__value {
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .sticky-mobile-cta__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.75rem 1.35rem;
+    min-height: 46px;
+    border-radius: 60px;
+    background: #25D366;
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+    transition: background 0.2s ease, transform 0.2s ease;
+
+    .app-icon {
+      font-size: 1.15rem;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
   }
 }
 </style>

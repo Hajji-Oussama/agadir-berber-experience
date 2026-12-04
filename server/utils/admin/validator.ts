@@ -167,6 +167,13 @@ export function validateArticlePayload(
     } else if (!DATE_PATTERN.test(meta.date.trim()) || !isRealCalendarDate(meta.date.trim())) {
       errors.push('date: must be a real calendar date in YYYY-MM-DD format.')
     }
+
+    if (meta.category !== undefined && typeof meta.category !== 'string') {
+      errors.push('category: must be a string.')
+    }
+    if (meta.featured !== undefined && typeof meta.featured !== 'boolean') {
+      errors.push('featured: must be a boolean.')
+    }
   }
 
   const expectedLoc = `/${locale}/${routeSegment}/${slug}`

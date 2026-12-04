@@ -340,6 +340,8 @@ const descriptionValue = computed(() => String(currentArticle.value?.metadata?.d
 const imageValue = computed(() => String(currentArticle.value?.metadata?.image ?? ''))
 
 // ---- Experience-specific computed fields ----
+const { convertFromMad } = useCurrency()
+
 const priceValue = computed(() => {
   const raw = currentArticle.value?.metadata?.price
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw
@@ -347,7 +349,7 @@ const priceValue = computed(() => {
   return Number.isFinite(num) && String(raw ?? '').trim() !== '' ? num : 0
 })
 
-const priceEur = computed(() => Math.round(priceValue.value * 0.092 * 100) / 100)
+const priceEur = computed(() => convertFromMad(priceValue.value, 'EUR'))
 
 function setPrice(next: number): void {
   const meta = currentArticle.value?.metadata as Record<string, unknown> | undefined

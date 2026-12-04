@@ -313,3 +313,52 @@ export function generateFaqPageSchema(
     })),
   }
 }
+
+export interface ServicesItemListEntry {
+  title?: string | null
+  description?: string | null
+  image?: string | null
+  price?: string | number | null
+  url?: string | null
+}
+
+export function generateServicesItemListSchema(
+  items: ServicesItemListEntry[] | null | undefined,
+  listName = 'Agadir Berber Experience Tours & Activities'
+): Record<string, unknown> | null {
+  const valid = (Array.isArray(items) ? items : []).filter((item) => item?.title?.trim())
+  if (!valid.length) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: listName,
+    numberOfItems: valid.length,
+    itemListElement: valid.map((item, idx) => {
+      const priceNumber =
+        typeof item.price === 'string'
+          ? parseFloat(item.price)
+          : (item.price ?? 0)
+      const fullUrl = item.url?.startsWith('http')
+        ? item.url
+        : `${SITE_URL}${item.url ?? ''}`
+      return {
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'TouristTrip',
+          name: item.title?.trim(),
+          ...(item.description ? { description: item.description.trim() } : {}),
+          ...(item.image ? { image: item.image } : {}),
+          url: fullUrl,
+          offers: {
+            '@type': 'Offer',
+            price: Number.isNaN(priceNumber) ? 0 : priceNumber,
+            priceCurrency: 'MAD',
+            availability: 'https://schema.org/InStock',
+            url: fullUrl,
+          },
+        },
+      }
+    }),
+  }
+}

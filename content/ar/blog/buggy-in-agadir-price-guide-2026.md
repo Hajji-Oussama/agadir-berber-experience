@@ -6,6 +6,7 @@ author: "Agadir Berber Team"
 date: "2026-09-16"
 sitemap:
   loc: "/ar/blog/buggy-in-agadir-price-guide-2026"
+category: "desert-adventures"
 ---
 :social-embed{platform="instagram" id="DaX04hIsX87"}
 

@@ -1,10 +1,10 @@
 <template>
   <div class="group-promo">
-    <div class="group-promo-icon"><i class="fas fa-gift"></i></div>
+    <div class="group-promo-icon"><AppIcon name="gift" /></div>
     <div class="group-promo-content">
       <div class="group-promo-title" v-if="title">{{ title }}</div>
       <div class="group-promo-discount" v-if="savingsText">{{ savingsText }}</div>
-      <div class="group-promo-condition" v-if="condition">{{ condition }}</div>
+      <div class="group-promo-condition" v-if="condition">{{ formatInlineMadPrices(condition) }}</div>
     </div>
   </div>
 </template>
@@ -23,7 +23,7 @@ const props = withDefaults(
   }
 )
 
-const { formatPrice } = useCurrency()
+const { formatPrice, formatInlineMadPrices } = useCurrency()
 
 // Coerce string amounts (e.g. discountAmount="50" without `:` binding)
 // to Number so prop validation never warns and formatting stays numeric.

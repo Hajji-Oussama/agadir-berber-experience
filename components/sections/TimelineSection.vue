@@ -45,8 +45,8 @@
             </div>
             <p>{{ $t(`timeline.step${index + 1}_desc`) }}</p>
             <div class="step-meta" v-if="step.meta">
-              <span><i class="fas fa-clock"></i> {{ formatDuration(step.meta.duration) }}</span>
-              <span><i class="fas fa-mountain"></i> {{ step.meta.elevation }}</span>
+              <span><AppIcon name="clock" /> {{ formatDuration(step.meta.duration) }}</span>
+              <span><AppIcon name="mountain" /> {{ step.meta.elevation }}</span>
             </div>
           </div>
         </div>
@@ -474,7 +474,7 @@ function handleParallax() {
             align-items: center;
             gap: 0.4rem;
 
-            i {
+            .app-icon {
               color: var(--accent);
               font-size: 0.75rem;
             }

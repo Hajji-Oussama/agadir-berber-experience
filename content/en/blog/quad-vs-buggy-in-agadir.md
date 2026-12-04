@@ -6,6 +6,7 @@ author: "Agadir Berber Team"
 date: "2026-09-08"
 sitemap:
   loc: "/en/blog/quad-vs-buggy-in-agadir"
+category: "desert-adventures"
 ---
 :trust-badges
 
@@ -164,7 +165,7 @@ To summarize and help you make your final call, here is a clear, checklist-style
 *   You want to optimize your budget for two people (600 MAD total instead of 800 MAD).
 *   You want to be able to converse easily with your passenger during the ride.
 
-:booking-card{title="Extreme Buggy Off-Road Safari" price="600 MAD" link="/en/experiences/ buggy-off-road"}
+:booking-card{title="Extreme Buggy Off-Road Safari" price="600 MAD" link="/en/experiences/buggy-off-road"}
 
 ## Frictionless Booking & Logistics
 

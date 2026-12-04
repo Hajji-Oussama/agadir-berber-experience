@@ -55,7 +55,7 @@
             />
             <div class="gallery-overlay">
               <div class="overlay-content">
-                <i class="fas fa-search-plus"></i>
+                <AppIcon name="search-plus" />
                 <span>{{ img.label }}</span>
               </div>
             </div>
@@ -68,75 +68,11 @@
       </div>
     </div>
 
-    <Teleport to="body">
-      <Transition name="lightbox">
-        <div
-          v-if="lightbox.isOpen"
-          class="lightbox"
-          @click.self="closeLightbox"
-          ref="lightboxEl"
-          tabindex="-1"
-          role="dialog"
-          :aria-label="$t('gallery.lightbox.close')"
-        >
-          <div class="lightbox-bg"></div>
-
-          <button
-            class="lightbox-close"
-            @click="closeLightbox"
-            :aria-label="$t('gallery.lightbox.close')"
-          >
-            <i class="fas fa-times"></i>
-          </button>
-
-          <button
-            class="lightbox-nav lightbox-nav--prev"
-            @click="prevImage"
-            :disabled="lightbox.currentIndex === 0"
-            :aria-label="$t('gallery.lightbox.previous')"
-          >
-            <i class="fas fa-chevron-left"></i>
-          </button>
-
-          <div
-            class="lightbox-image-wrapper"
-            :key="lightbox.currentIndex"
-            ref="imageWrapperRef"
-            @touchstart="onPinchStart"
-            @touchmove="onPinchMove"
-            @touchend="onPinchEnd"
-          >
-            <div class="lightbox-image-container" :style="pinchStyle">
-              <img
-                :src="filteredImages[lightbox.currentIndex].urlLg"
-                :alt="filteredImages[lightbox.currentIndex].label"
-                class="lightbox-image"
-                draggable="false"
-                decoding="async"
-              />
-            </div>
-          </div>
-
-          <button
-            class="lightbox-nav lightbox-nav--next"
-            @click="nextImage"
-            :disabled="lightbox.currentIndex === filteredImages.length - 1"
-            :aria-label="$t('gallery.lightbox.next')"
-          >
-            <i class="fas fa-chevron-right"></i>
-          </button>
-
-          <div class="lightbox-bottom">
-            <span class="lightbox-label">
-              {{ filteredImages[lightbox.currentIndex].label }}
-            </span>
-            <span class="lightbox-counter">
-              {{ lightbox.currentIndex + 1 }} / {{ filteredImages.length }}
-            </span>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <UiMediaLightbox
+      v-model:is-open="lightbox.isOpen"
+      v-model:current-index="lightbox.currentIndex"
+      :items="lightboxItems"
+    />
   </section>
 </template>
 
@@ -148,23 +84,7 @@ import galleryAR from '~/data/gallery/ar.json'
 const { locale } = useI18n()
 
 const activeFilter = ref('all')
-const lightboxEl = ref<HTMLElement | null>(null)
-const imageWrapperRef = ref<HTMLElement | null>(null)
 const loadedImages = reactive(new Set<number>())
-
-const pinch = ref({
-  scale: 1,
-  baseScale: 1,
-  lastDist: 0
-})
-
-const pinchStyle = computed(() => ({
-  transform: `scale(${pinch.value.scale})`,
-  transition: pinch.value.lastDist === 0 ? 'transform 0.2s ease' : 'none'
-}))
-
-let pinchStartDist = 0
-let pinchBaseScale = 1
 
 const data = computed(() => locale.value === 'fr' ? galleryFR : locale.value === 'ar' ? galleryAR : galleryEN)
 
@@ -197,97 +117,25 @@ const lightbox = ref({
   currentIndex: 0
 })
 
+const lightboxItems = computed(() =>
+  filteredImages.value.map((img) => ({
+    src: img.urlLg,
+    label: img.label,
+  }))
+)
+
 function onImageLoad(id: number) {
   loadedImages.add(id)
 }
 
-function getDistance(touches: TouchList) {
-  const dx = touches[0].clientX - touches[1].clientX
-  const dy = touches[0].clientY - touches[1].clientY
-  return Math.sqrt(dx * dx + dy * dy)
-}
-
-function onPinchStart(e: TouchEvent) {
-  if (e.touches.length === 2) {
-    pinchStartDist = getDistance(e.touches)
-    pinchBaseScale = pinch.value.scale
-  }
-}
-
-function onPinchMove(e: TouchEvent) {
-  if (e.touches.length === 2) {
-    e.preventDefault()
-    const dist = getDistance(e.touches)
-    const ratio = dist / pinchStartDist
-    let newScale = pinchBaseScale * ratio
-    newScale = Math.max(0.5, Math.min(6, newScale))
-    pinch.value.scale = newScale
-    pinch.value.lastDist = dist
-  }
-}
-
-function onPinchEnd() {
-  pinchStartDist = 0
-  pinchBaseScale = 1
-  if (pinch.value.scale < 1) {
-    pinch.value.scale = 1
-  } else if (pinch.value.scale > 5) {
-    pinch.value.scale = 5
-  }
-  pinch.value.lastDist = 0
-}
-
 function openLightbox(index: number) {
   if (!filteredImages.value.length) return
-  pinch.value.scale = 1
-  lightbox.value.isOpen = true
   lightbox.value.currentIndex = index
-  document.body.style.overflow = 'hidden'
-  document.addEventListener('keydown', onKeydown)
-  nextTick(() => {
-    lightboxEl.value?.focus()
-  })
-}
-
-function closeLightbox() {
-  pinch.value.scale = 1
-  lightbox.value.isOpen = false
-  document.body.style.overflow = ''
-  document.removeEventListener('keydown', onKeydown)
-}
-
-function nextImage() {
-  if (lightbox.value.currentIndex < filteredImages.value.length - 1) {
-    lightbox.value.currentIndex++
-  }
-}
-
-function prevImage() {
-  if (lightbox.value.currentIndex > 0) {
-    lightbox.value.currentIndex--
-  }
-}
-
-function onKeydown(e: KeyboardEvent) {
-  if (!lightbox.value.isOpen) return
-  if (e.key === 'Escape') {
-    closeLightbox()
-  } else if (e.key === 'ArrowRight') {
-    nextImage()
-  } else if (e.key === 'ArrowLeft') {
-    prevImage()
-  }
+  lightbox.value.isOpen = true
 }
 
 watch(activeFilter, () => {
-  if (lightbox.value.isOpen) {
-    closeLightbox()
-  }
-})
-
-onBeforeUnmount(() => {
-  document.body.style.overflow = ''
-  document.removeEventListener('keydown', onKeydown)
+  lightbox.value.isOpen = false
 })
 </script>
 
@@ -529,7 +377,7 @@ onBeforeUnmount(() => {
             transform: translateY(10px);
             transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 
-            i { font-size: 1.3rem; opacity: 0.8; }
+            .app-icon { font-size: 1.3rem; opacity: 0.8; }
             span {
               font-family: var(--font-heading);
               font-size: 0.9rem;
@@ -559,217 +407,5 @@ onBeforeUnmount(() => {
     position: relative;
     z-index: 1;
   }
-}
-
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  outline: none;
-
-  .lightbox-bg {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.92);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-  }
-
-  .lightbox-close {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    z-index: 10;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
-    font-size: 1.2rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--accent);
-      transform: scale(1.1);
-    }
-
-    @media (max-width: 768px) {
-      top: 1rem;
-      right: 1rem;
-      width: 40px;
-      height: 40px;
-      font-size: 1rem;
-    }
-  }
-
-  .lightbox-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 10;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
-    font-size: 1.2rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--accent);
-      transform: translateY(-50%) scale(1.1);
-    }
-
-    &:disabled { opacity: 0.2; cursor: default; }
-
-    &--prev { left: 1.5rem; }
-    &--next { right: 1.5rem; }
-
-    @media (max-width: 768px) {
-      width: 42px; height: 42px; font-size: 1rem;
-      &--prev { left: 0.75rem; }
-      &--next { right: 0.75rem; }
-    }
-
-    @media (max-width: 480px) {
-      width: 36px; height: 36px; font-size: 0.85rem;
-      &--prev { left: 0.5rem; }
-      &--next { right: 0.5rem; }
-    }
-  }
-
-  .lightbox-image-wrapper {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-width: 90vw;
-    max-height: 85vh;
-    overflow: hidden;
-    animation: lightboxEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    touch-action: pan-y pinch-zoom;
-
-    @keyframes lightboxEnter {
-      from { opacity: 0; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .lightbox-image-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      will-change: transform;
-      transform-origin: center center;
-
-      .lightbox-image {
-        max-width: 90vw;
-        max-height: 85vh;
-        object-fit: contain;
-        border-radius: 8px;
-        box-shadow: 0 20px 80px rgba(0, 0, 0, 0.5);
-        user-select: none;
-        -webkit-user-drag: none;
-        pointer-events: none;
-      }
-    }
-  }
-
-  .lightbox-bottom {
-    position: absolute;
-    bottom: 1.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 0.6rem 1.5rem;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 60px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-
-    .lightbox-label {
-      font-family: var(--font-heading);
-      font-size: 0.85rem;
-      font-weight: 300;
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
-
-    .lightbox-counter {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      font-weight: 300;
-    }
-
-    @media (max-width: 768px) {
-      bottom: 1rem; padding: 0.5rem 1rem; gap: 1rem;
-      .lightbox-label { font-size: 0.75rem; }
-      .lightbox-counter { font-size: 0.7rem; }
-    }
-
-    @media (max-width: 480px) {
-      flex-direction: column; gap: 0.3rem; bottom: 0.75rem; padding: 0.4rem 0.8rem;
-    }
-  }
-}
-
-.lightbox-enter-active {
-  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  .lightbox-bg { transition: opacity 0.4s ease; }
-}
-
-.lightbox-enter-from {
-  opacity: 0;
-  .lightbox-bg { opacity: 0; }
-  .lightbox-image-wrapper { animation: none; opacity: 0; transform: scale(0.9); }
-}
-
-.lightbox-leave-active {
-  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lightbox-leave-to {
-  opacity: 0;
-  .lightbox-image-wrapper { opacity: 0; transform: scale(0.92); }
-}
-
-[dir="rtl"] {
-  .lightbox-nav {
-    &--prev { left: auto; right: 1.5rem;
-      @media (max-width: 768px) { right: 0.75rem; }
-      @media (max-width: 480px) { right: 0.5rem; }
-    }
-    &--next { right: auto; left: 1.5rem;
-      @media (max-width: 768px) { left: 0.75rem; }
-      @media (max-width: 480px) { left: 0.5rem; }
-    }
-  }
-  .lightbox-close { right: auto; left: 1.5rem;
-    @media (max-width: 768px) { left: 1rem; }
-  }
-  .lightbox-bottom { flex-direction: row-reverse; }
 }
 </style>

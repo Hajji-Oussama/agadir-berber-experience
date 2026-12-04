@@ -10,20 +10,20 @@
             <th scope="col" class="col-opt" :class="{ 'col-opt--highlight': !!col2Badge }">
               <span v-if="col2Badge" class="col-badge">{{ col2Badge }}</span>
               <span class="col-name">{{ col2Header }}</span>
-              <span v-if="col2Price" class="col-price">{{ col2Price }}</span>
+              <span v-if="col2Price" class="col-price">{{ formatInlineMadPrices(col2Price) }}</span>
             </th>
             <th scope="col" class="col-opt" :class="{ 'col-opt--highlight': !!col3Badge }">
               <span v-if="col3Badge" class="col-badge">{{ col3Badge }}</span>
               <span class="col-name">{{ col3Header }}</span>
-              <span v-if="col3Price" class="col-price">{{ col3Price }}</span>
+              <span v-if="col3Price" class="col-price">{{ formatInlineMadPrices(col3Price) }}</span>
             </th>
           </tr>
         </thead>
         <tbody v-if="items.length">
           <tr v-for="(item, index) in items" :key="index">
             <th scope="row" class="row-label">{{ item.label }}</th>
-            <td :class="cellClass(item.winner, 'val1')">{{ item.val1 }}</td>
-            <td :class="cellClass(item.winner, 'val2')">{{ item.val2 }}</td>
+            <td :class="cellClass(item.winner, 'val1')">{{ formatInlineMadPrices(item.val1) }}</td>
+            <td :class="cellClass(item.winner, 'val2')">{{ formatInlineMadPrices(item.val2) }}</td>
           </tr>
         </tbody>
       </table>
@@ -32,6 +32,8 @@
 </template>
 
 <script setup lang="ts">
+const { formatInlineMadPrices } = useCurrency()
+
 interface ComparisonItem {
   label: string
   val1: string

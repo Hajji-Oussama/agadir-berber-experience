@@ -6,6 +6,7 @@ author: "Agadir Berber Team"
 date: "2026-08-21"
 sitemap:
   loc: /en/blog/what-should-i-do-in-agadir-25-questions
+category: "travel-tips"
 ---
 
 :image-gallery{:images='["https://i.pinimg.com/736x/01/21/84/012184221f7770a412a243251d2a8829.jpg" , "https://i.pinimg.com/1200x/69/83/f7/6983f78c323ef3527a289ce0be003e3d.jpg" , "https://i.pinimg.com/736x/aa/9c/df/aa9cdfd0e9b5f1225545cf6c862bfce4.jpg" , "https://i.pinimg.com/736x/40/6e/98/406e98f57f164b4075c1ce597940a04c.jpg"]'}

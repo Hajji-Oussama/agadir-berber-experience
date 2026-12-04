@@ -14,15 +14,15 @@
         <NuxtLink :to="$localePath('/')">{{ $t('nav.home') }}</NuxtLink>
 
         <div class="nav-dropdown" @mouseenter="openDropdown('services')" @mouseleave="closeDropdown('services')">
-          <a
-            href="#services"
+          <NuxtLink
+            :to="$localePath('/services')"
             class="nav-dropdown-link"
-            @click.prevent="toggleDropdown('services')"
             :class="{ active: activeDropdown === 'services' }"
+            @click="activeDropdown = null"
           >
             {{ $t('nav.services') }}
-            <i class="fas fa-chevron-down dropdown-chevron"></i>
-          </a>
+            <AppIcon name="chevron-down" class="dropdown-chevron" />
+          </NuxtLink>
           <Transition name="mega">
             <div v-show="activeDropdown === 'services'" class="mega-menu glass-card">
               <div class="mega-grid">
@@ -31,45 +31,14 @@
                   :key="item._path"
                   :to="item._path"
                   class="mega-item"
+                  @click="activeDropdown = null"
                 >
                   <div class="mega-thumb">
                     <img :src="cloudinaryImage(item.image, 'w_100,h_100,c_thumb,g_auto')" :alt="item.title" loading="lazy" decoding="async" />
                   </div>
                   <div class="mega-info">
                     <span class="mega-name">{{ item.title }}</span>
-                    <span class="mega-price">{{ formatPrice(item.price) }}</span>
-                  </div>
-                </NuxtLink>
-              </div>
-            </div>
-          </Transition>
-        </div>
-
-        <div class="nav-dropdown desktop-hidden" @mouseenter="openDropdown('trips')" @mouseleave="closeDropdown('trips')">
-          <a
-            href="#trips"
-            class="nav-dropdown-link"
-            @click.prevent="toggleDropdown('trips')"
-            :class="{ active: activeDropdown === 'trips' }"
-          >
-            {{ $t('nav.trips') }}
-            <i class="fas fa-chevron-down dropdown-chevron"></i>
-          </a>
-          <Transition name="mega">
-            <div v-show="activeDropdown === 'trips'" class="mega-menu glass-card">
-              <div class="mega-grid">
-                <NuxtLink
-                  v-for="item in trips"
-                  :key="item.id"
-                  :to="$localePath('/#trips')"
-                  class="mega-item"
-                >
-                  <div class="mega-thumb">
-                    <img :src="cloudinaryImage(item.image, 'w_100,h_100,c_thumb,g_auto')" :alt="item.name" loading="lazy" decoding="async" />
-                  </div>
-                  <div class="mega-info">
-                    <span class="mega-name">{{ item.name }}</span>
-                    <span class="mega-price">{{ formatPrice(item.price) }}</span>
+                    <UiPriceDisplay :price="item.price" size="sm" class="mega-price" />
                   </div>
                 </NuxtLink>
               </div>
@@ -108,18 +77,17 @@
       <div v-if="mobileOpen" class="mobile-menu-overlay" @click="mobileOpen = false">
         <div class="mobile-menu glass-card" @click.stop>
           <NuxtLink :to="$localePath('/')" @click="mobileOpen = false">{{ $t('nav.home') }}</NuxtLink>
-          <NuxtLink :to="$localePath('/#services')" @click="mobileOpen = false">{{ $t('nav.services') }}</NuxtLink>
-          <NuxtLink :to="$localePath('/#trips')" @click="mobileOpen = false">{{ $t('nav.trips') }}</NuxtLink>
+          <NuxtLink :to="$localePath('/services')" @click="mobileOpen = false">{{ $t('nav.services') }}</NuxtLink>
           <NuxtLink :to="$localePath('/blog')" @click="mobileOpen = false">{{ $t('nav.blog') }}</NuxtLink>
           <NuxtLink :to="$localePath('/#contact')" @click="mobileOpen = false">{{ $t('nav.contact') }}</NuxtLink>
 
           <div class="mobile-currency-section">
-            <CommonCurrencySwitcher />
+            <CommonCurrencySwitcher @select="mobileOpen = false" />
           </div>
 
-          <button class="mobile-whatsapp" @click="handleBooking()">
-            <i class="fab fa-whatsapp"></i>
-            Book Now via WhatsApp
+          <button type="button" class="mobile-whatsapp" @click="closeMobileAndBook()">
+            <AppIcon name="whatsapp" />
+            {{ $t('services_page.book_whatsapp') }}
           </button>
 
           <div class="mobile-lang">
@@ -130,6 +98,7 @@
               class="lang-btn"
               :class="{ active: locale === lang.code }"
               :aria-label="lang.name"
+              @click="mobileOpen = false"
             >
               {{ lang.flag }}
             </NuxtLink>
@@ -141,15 +110,13 @@
 </template>
 
 <script setup lang="ts">
-import tripsEN from '~/data/trips/en.json'
-import tripsFR from '~/data/trips/fr.json'
-import tripsAR from '~/data/trips/ar.json'
 import { cloudinaryImage } from '~/utils/cloudinary'
+import { runSafeAsync } from '~/composables/useSafeAsync'
 
+const route = useRoute()
 const { locale, locales } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 const { handleBooking } = useBooking()
-const { formatPrice } = useCurrency()
 
 const isScrolled = ref(false)
 const headerRef = ref<HTMLElement | null>(null)
@@ -157,13 +124,28 @@ const mobileOpen = ref(false)
 const activeDropdown = ref<string | null>(null)
 const dropdownTimers: Record<string, ReturnType<typeof setTimeout> | null> = {}
 
-const { data: experiences } = await useAsyncData(
-  `mega-services-${locale.value}`,
-  () => queryContent(`/${locale.value}/experiences`).find()
+watch(
+  () => route.fullPath,
+  () => {
+    mobileOpen.value = false
+    activeDropdown.value = null
+  },
 )
 
-const trips = computed(() =>
-  locale.value === 'fr' ? tripsFR.trips : locale.value === 'ar' ? tripsAR.trips : tripsEN.trips
+function closeMobileAndBook() {
+  mobileOpen.value = false
+  handleBooking()
+}
+
+const { data: experiences } = await useAsyncData(
+  `mega-services-${locale.value}`,
+  async () => {
+    const { data } = await runSafeAsync(
+      () => queryContent(`/${locale.value}/experiences`).find(),
+      { context: 'AppHeader', fnName: 'fetchMegaExperiences', fallback: [] },
+    )
+    return data ?? []
+  },
 )
 
 const handleScroll = () => {
@@ -175,7 +157,7 @@ const toggleMobileMenu = () => {
 }
 
 const handleResize = () => {
-  if (window.innerWidth > 768 && mobileOpen.value) {
+  if (window.innerWidth > 1024 && mobileOpen.value) {
     mobileOpen.value = false
   }
 }
@@ -196,15 +178,6 @@ const closeDropdown = (name: string) => {
   }, 200)
 }
 
-const toggleDropdown = (name: string) => {
-  if (activeDropdown.value === name) {
-    activeDropdown.value = null
-  } else {
-    Object.values(dropdownTimers).forEach((t) => t && clearTimeout(t))
-    activeDropdown.value = name
-  }
-}
-
 const handleClickOutside = (e: MouseEvent) => {
   if (headerRef.value && !headerRef.value.contains(e.target as Node)) {
     activeDropdown.value = null
@@ -212,8 +185,9 @@ const handleClickOutside = (e: MouseEvent) => {
 }
 
 const handleKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && activeDropdown.value) {
+  if (e.key === 'Escape') {
     activeDropdown.value = null
+    mobileOpen.value = false
   }
 }
 
@@ -263,7 +237,7 @@ onBeforeUnmount(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 1rem;
     width: 100%;
   }
 
@@ -302,8 +276,12 @@ onBeforeUnmount(() => {
 
   .nav-links {
     display: flex;
-    gap: 1.2rem;
+    gap: 1.15rem;
     align-items: center;
+
+    @media (max-width: 1180px) {
+      gap: 0.9rem;
+    }
 
     > a,
     .nav-dropdown > a {
@@ -320,6 +298,12 @@ onBeforeUnmount(() => {
       display: flex;
       align-items: center;
       gap: 0.3rem;
+      white-space: nowrap;
+
+      @media (max-width: 1180px) {
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+      }
 
       &::after {
         content: '';
@@ -343,7 +327,7 @@ onBeforeUnmount(() => {
       }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
       display: none;
     }
   }
@@ -459,9 +443,9 @@ onBeforeUnmount(() => {
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.85rem;
 
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
       display: none;
     }
   }
@@ -528,7 +512,7 @@ onBeforeUnmount(() => {
       border-radius: 2px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
       display: flex;
     }
 
@@ -596,7 +580,7 @@ onBeforeUnmount(() => {
       text-decoration: none;
       cursor: pointer;
 
-      i {
+      .app-icon {
         font-size: 1.3rem;
       }
 

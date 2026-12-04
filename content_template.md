@@ -52,8 +52,9 @@ public/images/blog/[filename].webp
 
 ## 2. EXACT FRONTMATTER SPECIFICATION
 
-Every blog file MUST start with this exact frontmatter block. Copy it and fill
-in the localized values. Do not add, rename, or remove keys.
+### 2.1 Blog Article Frontmatter (`content/[locale]/blog/[slug].md`)
+
+Every blog file MUST start with this exact frontmatter schema:
 
 ```yaml
 ---
@@ -62,21 +63,52 @@ description: "High-intent meta description (150-160 characters) answering search
 image: "/images/blog/topic-name.webp"
 author: "Agadir Berber Team"
 date: "2026-09-08"
+category: "guides"
+featured: false
 sitemap:
   loc: /[locale]/blog/[slug]
 ---
 ```
 
-Field rules:
+Blog field rules:
 
 | Field         | Rule                                                                 |
 | ------------- | -------------------------------------------------------------------- |
-| `title`       | Fully localized headline. 40–60 characters. No locale prefix inside.  |
+| `title`       | Fully localized headline. 40–60 characters. No locale prefix inside. |
 | `description` | 150–160 characters, answers the search intent directly. Localized.   |
 | `image`       | `/images/blog/[filename].webp` for new images, or a full Cloudinary URL for legacy ones. |
 | `author`      | Always `"Agadir Berber Team"` unless told otherwise.                 |
-| `date`        | ISO format `YYYY-MM-DD`. Use the article's publish date.              |
+| `date`        | ISO format `YYYY-MM-DD`. Used for newest-first sorting.              |
+| `category`    | One of `guides`, `travel-tips`, `food-culture`, `desert-adventures`. |
+| `featured`    | Optional boolean (`true` pins article at top of blog listing).       |
 | `sitemap.loc` | MUST equal `/[locale]/blog/[slug]` with the real locale and slug.    |
+
+### 2.2 Experience Page Frontmatter (`content/[locale]/experiences/[slug].md`)
+
+```yaml
+---
+title: "Localized Experience Title"
+description: "High-intent meta description (150-160 characters)."
+image: "/images/experiences/cover.webp"
+price: "350"
+duration: "2 hours"
+category: "adventure"
+gallery:
+  - "/images/experiences/photo-1.webp"
+  - "/images/experiences/photo-2.webp"
+sitemap:
+  loc: /[locale]/experiences/[slug]
+---
+```
+
+Experience field rules:
+
+| Field         | Rule                                                                 |
+| ------------- | -------------------------------------------------------------------- |
+| `price`       | Positive numeric MAD price (`350` or `"350"`). Converted via `data/currencyConfig.json` (`1 EUR = 10 MAD`, `1 USD = 10 MAD`). |
+| `duration`    | Human-readable duration string (e.g. `"2 hours"`, `"4-5 hours"`).    |
+| `category`    | Experience category slug (e.g. `"adventure"`, `"cultural"`).         |
+| `gallery`     | Optional array of `/images/experiences/...` or Cloudinary URLs.      |
 
 ---
 
@@ -87,7 +119,7 @@ Always use the link matching the article's locale.
 
 ### Quad Biking
 
-400 MAD (~€38), 2 hours, automatic, coastal dunes & Aghroud forest.
+400 MAD (€40 / $40), 2 hours, automatic, coastal dunes & Aghroud forest.
 
 - AR: /ar/experiences/quad-biking
 - EN: /en/experiences/quad-biking
@@ -95,7 +127,7 @@ Always use the link matching the article's locale.
 
 ### Buggy Safari
 
-600 MAD (~€56) per vehicle (2 seats), 2 hours, standard car license required.
+600 MAD (€60 / $60) per vehicle (2 seats), 2 hours, standard car license required.
 
 - AR: /ar/experiences/buggy-off-road
 - EN: /en/experiences/buggy-off-road
@@ -103,7 +135,7 @@ Always use the link matching the article's locale.
 
 ### Horse Riding
 
-350 MAD (~€33), 2 hours, Atlantic beach sunset & Aghroud forest.
+350 MAD (€35 / $35), 2 hours, Atlantic beach sunset & Aghroud forest.
 
 - AR: /ar/experiences/horse-riding
 - EN: /en/experiences/horse-riding
@@ -111,7 +143,7 @@ Always use the link matching the article's locale.
 
 ### Camel Trekking & BBQ
 
-300 MAD (~€28), 2 hours, Souss River & forest, family friendly.
+300 MAD (€30 / $30), 2 hours, Souss River & forest, family friendly.
 
 - AR: /ar/experiences/camel-trekking
 - EN: /en/experiences/camel-trekking
@@ -119,7 +151,7 @@ Always use the link matching the article's locale.
 
 ### Cooking Masterclass
 
-350 MAD (~€33), 4-5 hours, Souk shopping + Tagine & Couscous.
+350 MAD (€35 / $35), 4-5 hours, Souk shopping + Tagine & Couscous.
 
 - AR: /ar/experiences/cooking-class
 - EN: /en/experiences/cooking-class
@@ -127,7 +159,7 @@ Always use the link matching the article's locale.
 
 ### Pottery Workshop
 
-250 MAD (~€24), 2 hours, master artisan training + take-home piece.
+250 MAD (€25 / $25), 2 hours, master artisan training + take-home piece.
 
 - AR: /ar/experiences/pottery-workshop
 - EN: /en/experiences/pottery-workshop
@@ -251,6 +283,7 @@ Rules for tables:
 - Always include the header separator row (`| --- | --- |`).
 - Use `**bold**` for label cells in detail tables.
 - Never set widths or HTML attributes; styling is fully automatic.
+- Always write base prices in MAD (`600 MAD`, `350 MAD`, `400 درهم`, `150-250 MAD`). `ProseTd.vue` and `ComparisonTable.vue` automatically convert inline MAD tokens to the visitor's active currency (`EUR` / `USD` / `MAD`).
 
 ### 4.9 ::comparison-table (advanced luxury comparisons)
 
@@ -289,7 +322,21 @@ items:
 - Omit `winner` on a row for a neutral comparison.
 - Localize EVERY visible string to the article's locale.
 
-### 4.10 :map-embed
+### 4.10 :price (Dynamic Inline Currency)
+
+Use `:price` whenever mentioning an excursion price or price range inside prose so visitors automatically see the price converted to `EUR`, `USD`, or `MAD` (with zero hardcoded `€`/`$` approximations):
+
+```mdc
+Book your quad ride for :price{mad="400"} per person.
+Airport grand taxis cost :price{min="200" max="250"} for the entire vehicle.
+```
+
+- Single price: `:price{mad="400"}` → renders `€40` / `$40` / `400 MAD` (or `400 درهم` in Arabic).
+- Range: `:price{min="200" max="250"}` → renders `€20 – €25` / `$20 – $25` / `200 – 250 MAD`.
+- Optional `suffix`: `:price{mad="350" suffix="per person"}`.
+- Never write static parenthetical conversions like `(~€38)` or `(€40 / $40)` next to MAD prices. Standard prose, list items, bold text, and tables also auto-convert inline MAD tokens (`400 MAD`, `200 إلى 250 درهماً`), and `:price` is preferred for all new articles.
+
+### 4.11 :map-embed
 
 Official Google Maps embed of the Kasbat Souss basecamp. Use it anywhere in
 an article with zero raw HTML — typically in a "How to Find Us / Getting
@@ -359,6 +406,8 @@ description: "High-intent meta description (150-160 characters) answering search
 image: "/images/blog/topic-name.webp"
 author: "Agadir Berber Team"
 date: "2026-09-08"
+category: "guides"
+featured: false
 sitemap:
   loc: /en/blog/topic-slug
 ---

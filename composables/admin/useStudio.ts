@@ -1,3 +1,8 @@
+import { createLogger } from '~/utils/logger'
+import { isNetworkError } from '~/composables/useSafeAsync'
+
+const studioLogger = createLogger('useStudio')
+
 export type StudioLocale = 'ar' | 'en' | 'fr'
 export type ViewMode = 'split' | 'editor' | 'preview'
 export type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error'
@@ -85,7 +90,12 @@ export function useStudio() {
         articles.value = []
       }
     } catch (err) {
-      errorMessage.value = err instanceof Error ? err.message : 'Failed to fetch articles.'
+      studioLogger.error('fetchArticles', 'Failed to fetch articles list', err, { contentType })
+      errorMessage.value = isNetworkError(err)
+        ? 'Network offline — unable to fetch articles.'
+        : err instanceof Error
+          ? err.message
+          : 'Failed to fetch articles.'
     }
   }
 
@@ -112,10 +122,12 @@ export function useStudio() {
       saveWarnings.value = []
       await router.replace({ query: { locale, slug, ...(contentType === 'experience' ? { type: 'experience' } : {}) } })
     } catch (err: unknown) {
+      studioLogger.error('loadArticle', 'Failed to load article', err, { locale, slug, contentType })
       const wrapped = err as { data?: { error?: { message?: string } }; message?: string }
       saveStatus.value = 'error'
-      errorMessage.value =
-        wrapped?.data?.error?.message || wrapped?.message || 'Failed to load article.'
+      errorMessage.value = isNetworkError(err)
+        ? 'Network offline — unable to load article.'
+        : wrapped?.data?.error?.message || wrapped?.message || 'Failed to load article.'
     }
   }
 
@@ -156,10 +168,15 @@ export function useStudio() {
       }
       await fetchArticles(activeType.value)
     } catch (err: unknown) {
+      studioLogger.error('saveCurrentArticle', 'Failed to save article', err, {
+        locale: activeLocale.value,
+        slug: activeSlug.value,
+      })
       const wrapped = err as { data?: { error?: { message?: string } }; message?: string }
       saveStatus.value = 'error'
-      errorMessage.value =
-        wrapped?.data?.error?.message || wrapped?.message || 'Save failed.'
+      errorMessage.value = isNetworkError(err)
+        ? 'Network offline — changes kept locally until reconnected.'
+        : wrapped?.data?.error?.message || wrapped?.message || 'Save failed.'
     }
   }
 

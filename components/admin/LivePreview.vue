@@ -45,7 +45,12 @@ import ShareButtons from '~/components/content/ShareButtons.vue'
 import ImageGallery from '~/components/content/ImageGallery.vue'
 import TrustBadges from '~/components/content/TrustBadges.vue'
 import MapEmbed from '~/components/content/MapEmbed.vue'
+import Price from '~/components/content/Price.vue'
 import ProseTable from '~/components/content/ProseTable.vue'
+import ProseTd from '~/components/content/ProseTd.vue'
+import ProseP from '~/components/content/ProseP.vue'
+import ProseLi from '~/components/content/ProseLi.vue'
+import ProseStrong from '~/components/content/ProseStrong.vue'
 import type { StudioLocale } from '~/composables/admin/useStudio'
 import type { MdcAst } from '~/composables/admin/useMdcRenderer'
 
@@ -86,7 +91,12 @@ const previewComponents = {
   'image-gallery': ImageGallery,
   'trust-badges': TrustBadges,
   'map-embed': MapEmbed,
+  price: Price,
   table: ProseTable,
+  td: ProseTd,
+  p: ProseP,
+  li: ProseLi,
+  strong: ProseStrong,
 }
 
 const renderBody = computed(() => {

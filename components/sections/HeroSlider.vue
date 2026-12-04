@@ -52,10 +52,10 @@
     </div>
 
     <button class="nav-arrow nav-arrow--prev" @click="prev" aria-label="Previous slide">
-      <i class="fas fa-chevron-left"></i>
+      <AppIcon name="chevron-left" />
     </button>
     <button class="nav-arrow nav-arrow--next" @click="next" aria-label="Next slide">
-      <i class="fas fa-chevron-right"></i>
+      <AppIcon name="chevron-right" />
     </button>
 
     <div class="slider-bottom">

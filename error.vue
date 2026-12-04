@@ -21,7 +21,7 @@ useHead({
     <div class="container error-content">
       <div class="glass-card error-card">
         <span class="error-code">{{ error?.statusCode || 404 }}</span>
-        <div class="error-badge"><i class="fas fa-mountain"></i></div>
+        <div class="error-badge"><AppIcon name="mountain" /></div>
 
         <h1>{{ locale === 'ar' ? 'الصفحة غير موجودة' : locale === 'fr' ? 'Page Introuvable' : 'Page Not Found' }}</h1>
         <p>{{

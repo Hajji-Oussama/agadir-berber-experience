@@ -6,6 +6,7 @@ author: "Agadir Berber Team"
 date: "2026-10-18"
 sitemap:
   loc: "/fr/blog/a-journey-into-authentic-moroccan-flavor-heritage"
+category: "food-culture"
 ---
 :social-embed{platform="instagram" id="DaX04hIsX87"}
 

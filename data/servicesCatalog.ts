@@ -10,10 +10,17 @@ export interface ServiceItem {
   links: { ar: string; en: string; fr: string }
 }
 
+import currencyConfig from './currencyConfig.json'
+
+function formatEurFromMad(mad: number): string {
+  const eur = Math.round(mad * currencyConfig.rates.EUR * 100) / 100
+  return `€${Number.isInteger(eur) ? eur : eur.toFixed(2)}`
+}
+
 export const servicesCatalog: ServiceItem[] = [
   {
     id: 'quad-biking',
-    prices: { mad: '400 MAD', eur: '~€38' },
+    prices: { mad: '400 MAD', eur: formatEurFromMad(400) },
     duration: '2 hours',
     titles: { ar: 'كواد', en: 'Quad Biking', fr: 'Quad Biking' },
     links: {
@@ -24,7 +31,7 @@ export const servicesCatalog: ServiceItem[] = [
   },
   {
     id: 'buggy-off-road',
-    prices: { mad: '600 MAD', eur: '~€56' },
+    prices: { mad: '600 MAD', eur: formatEurFromMad(600) },
     duration: '2 hours',
     titles: { ar: 'بوجي', en: 'Buggy Off-Road', fr: 'Buggy Off-Road' },
     links: {
@@ -35,7 +42,7 @@ export const servicesCatalog: ServiceItem[] = [
   },
   {
     id: 'horse-riding',
-    prices: { mad: '350 MAD', eur: '~€33' },
+    prices: { mad: '350 MAD', eur: formatEurFromMad(350) },
     duration: '2 hours',
     titles: { ar: 'ركوب الخيل', en: 'Horse Riding', fr: 'Horse Riding' },
     links: {
@@ -46,7 +53,7 @@ export const servicesCatalog: ServiceItem[] = [
   },
   {
     id: 'camel-trekking',
-    prices: { mad: '300 MAD', eur: '~€28' },
+    prices: { mad: '300 MAD', eur: formatEurFromMad(300) },
     duration: '2 hours',
     titles: { ar: 'ركوب الجمال', en: 'Camel Trekking', fr: 'Camel Trekking' },
     links: {
@@ -57,7 +64,7 @@ export const servicesCatalog: ServiceItem[] = [
   },
   {
     id: 'cooking-class',
-    prices: { mad: '350 MAD', eur: '~€33' },
+    prices: { mad: '350 MAD', eur: formatEurFromMad(350) },
     duration: '4-5 hours',
     titles: { ar: 'ورشة الطبخ المغربي', en: 'Cooking Masterclass', fr: 'Cooking Masterclass' },
     links: {
@@ -68,7 +75,7 @@ export const servicesCatalog: ServiceItem[] = [
   },
   {
     id: 'pottery-workshop',
-    prices: { mad: '250 MAD', eur: '~€24' },
+    prices: { mad: '250 MAD', eur: formatEurFromMad(250) },
     duration: '2 hours',
     titles: { ar: 'ورشة الفخار', en: 'Pottery Workshop', fr: 'Pottery Workshop' },
     links: {

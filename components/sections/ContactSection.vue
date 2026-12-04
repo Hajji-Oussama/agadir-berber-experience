@@ -9,17 +9,17 @@
       <div class="contact-grid">
         <CommonGlassCard data-aos="fade-right">
           <div class="contact-item">
-            <i class="fas fa-phone"></i>
+            <AppIcon name="phone" />
             <h3>{{ $t('contact.phone') }}</h3>
             <p>{{ $t('footer.phone') }}</p>
           </div>
           <div class="contact-item">
-            <i class="fas fa-envelope"></i>
+            <AppIcon name="envelope" />
             <h3>{{ $t('contact.email') }}</h3>
             <p>{{ siteConfig.email.primary }}</p>
           </div>
           <div class="contact-item">
-            <i class="fas fa-map-marker-alt"></i>
+            <AppIcon name="map-marker-alt" />
             <h3>{{ $t('contact.location') }}</h3>
             <p>{{ $t('footer.location') }}</p>
           </div>
@@ -91,7 +91,7 @@ import siteConfig from '~/data/siteConfig.json'
     .contact-item {
       margin-bottom: 2rem;
 
-      i {
+      .app-icon {
         font-size: 1.5rem;
         color: var(--accent);
         margin-bottom: 0.5rem;

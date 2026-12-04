@@ -164,6 +164,76 @@
     "subtitle": "Stories, tips and local knowledge from Agadir.",
     "read_more": "Read More",
     "recent_articles": "Recent Articles",
-    "empty": "No articles yet"
+    "empty": "No articles yet",
+    "featured": "Featured",
+    "sort_label": "Sort articles",
+    "sort_newest": "Newest",
+    "sort_oldest": "Oldest",
+    "load_more": "Load More Articles",
+    "offline_notice": "You appear to be offline. Reconnect to load more articles.",
+    "no_results": "No articles match your selected category.",
+    "reset_filters": "Reset Filters",
+    "categories": {
+      "all": "All",
+      "guides": "Guides",
+      "travel-tips": "Travel Tips",
+      "food-culture": "Food & Culture",
+      "desert-adventures": "Desert & Adventures"
+    }
+  },
+  "services_page": {
+    "seo_title": "Agadir Experiences & Tours | Direct Local Booking",
+    "seo_description": "Book authentic Agadir quad biking, buggy safaris, horse riding, camel treks, cooking classes, and pottery directly with local guides — zero middleman fees.",
+    "eyebrow": "Authentic Amazigh Adventures",
+    "title": "Curated Agadir Experiences",
+    "subtitle": "Fixed transparent local prices with free hotel pickup in Agadir & Taghazout and zero middleman markup.",
+    "explore_details": "Explore Details",
+    "book_whatsapp": "Book via WhatsApp",
+    "sort_label": "Sort experiences",
+    "sort_recommended": "Recommended",
+    "sort_price_asc": "Price: Low to High",
+    "sort_price_desc": "Price: High to Low",
+    "categories": {
+      "all": "All",
+      "desert": "Desert & Dunes",
+      "beach": "Ocean & Beach",
+      "ocean": "Ocean & Beach",
+      "adventure": "Desert & Dunes",
+      "cultural": "Food & Crafts"
+    },
+    "guide_eyebrow": "Quick Matcher",
+    "guide_title": "Which Experience Fits You?",
+    "guide_subtitle": "Not sure where to start? Match your travel mood with the ideal Agadir adventure.",
+    "guides": {
+      "adrenaline_title": "Adrenaline & Dunes",
+      "adrenaline_desc": "Tear across coastal dunes and forest tracks on automatic quads or 2-seater buggies.",
+      "adrenaline_cta": "Quad & Buggy",
+      "culture_title": "Culinary & Artisans",
+      "culture_desc": "Shop Souk El Had with a local chef or shape pottery on a traditional wheel at Kasbat Souss.",
+      "culture_cta": "Cooking & Pottery",
+      "sunset_title": "Sunset & Families",
+      "sunset_desc": "Gentle Atlantic beach horseback rides or family-friendly camel treks with mint tea & BBQ.",
+      "sunset_cta": "Horse & Camel"
+    },
+    "logistics_eyebrow": "Kasbat Souss Basecamp",
+    "logistics_title": "Easy Pickup & Clear Logistics",
+    "logistics_subtitle": "Every tour includes door-to-door air-conditioned hotel transport — pay cash on arrival with free cancellation.",
+    "basecamp_label": "Meeting Basecamp",
+    "basecamp_value": "Kasbat Souss Artisan Complex, Bensergaw, Agadir 80000",
+    "pickup_label": "Free Hotel Pickup",
+    "pickup_value": "Included from all hotels & surf camps in Agadir, Anza, Tamraght & Taghazout",
+    "cancellation_label": "Flexible Booking",
+    "cancellation_value": "Zero prepayment required — free cancellation or rescheduling up to 24h before",
+    "concierge_cta": "Ask About Private Groups",
+    "map_title": "Kasbat Souss Basecamp — Agadir",
+    "empty": "No experiences available right now.",
+    "no_results": "No experiences match this category.",
+    "reset_filters": "Show All Experiences",
+    "retry": "Retry"
+  },
+  "currency_toast": {
+    "EUR": "Prices updated to EUR (€)",
+    "USD": "Prices updated to USD ($)",
+    "MAD": "Prices updated to MAD"
   }
 }

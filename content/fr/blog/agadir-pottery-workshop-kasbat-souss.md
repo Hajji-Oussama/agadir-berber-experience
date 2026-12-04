@@ -6,6 +6,7 @@ author: "Agadir Berber Team"
 date: "2026-10-31"
 sitemap:
   loc: "/fr/blog/agadir-pottery-workshop-kasbat-souss"
+category: "food-culture"
 ---
 ## Atelier de Poterie à Agadir : Créez Votre Chef-d'Œuvre à Kasbat Souss
 :social-embed{platform="instagram" id="DaX04hIsX87"}

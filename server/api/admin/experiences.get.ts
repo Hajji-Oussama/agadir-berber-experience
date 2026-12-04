@@ -8,6 +8,7 @@ import {
 } from '../../utils/admin/pathGuard'
 import { parseArticleFile } from '../../utils/admin/fileOps'
 import { requireAdminSession } from '../../utils/admin/authGuard'
+import currencyConfig from '../../../data/currencyConfig.json'
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -83,7 +84,7 @@ export default defineEventHandler(async (event) => {
   try {
     requireAdminSession(event)
 
-    const MAD_TO_EUR = 0.092
+    const MAD_TO_EUR = currencyConfig.rates.EUR
 
     const items: ExperienceCatalogItem[] = []
 

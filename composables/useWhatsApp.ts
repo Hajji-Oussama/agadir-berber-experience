@@ -1,6 +1,6 @@
 import siteConfig from '~/data/siteConfig.json'
 import promoConfig from '~/data/promoConfig.json'
-import { useCurrency } from '~/composables/useCurrency'
+import { parseMadPrice, useCurrency } from '~/composables/useCurrency'
 
 export type SupportedLocale = 'en' | 'fr' | 'ar'
 
@@ -41,12 +41,13 @@ function resolveTitle(input: WhatsAppBookingInput | null, locale: SupportedLocal
 
 function resolvePrice(input: WhatsAppBookingInput | null): string {
   if (!input?.price && input?.price !== 0) return ''
-  if (typeof input.price === 'number') {
+  const mad = parseMadPrice(input.price)
+  if (mad !== null) {
     try {
-      return useCurrency().formatPrice(input.price)
+      return useCurrency().formatPrice(mad)
     }
     catch {
-      return String(input.price)
+      return `${mad} MAD`
     }
   }
   return String(input.price).trim()

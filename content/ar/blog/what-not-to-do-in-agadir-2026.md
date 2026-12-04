@@ -6,6 +6,8 @@ author: "فريق تجربة أكادير الأمازيغية"
 date: "2026-09-10"
 sitemap:
   loc: /ar/blog/what-not-to-do-in-agadir-2026
+category: "travel-tips"
+featured: true
 ---
 
 :trust-badges

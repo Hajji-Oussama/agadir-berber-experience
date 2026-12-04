@@ -38,14 +38,14 @@
                 <p :class="{ clamped: expandedService !== experience._path }">{{ experience.description }}</p>
                 <button class="service-link" @click.prevent.stop="toggleExpand(experience._path)">
                   {{ expandedService === experience._path ? $t('services.less') : $t('services.more') }}
-                  <i class="fas fa-chevron-down" :class="{ rotated: expandedService === experience._path }"></i>
+                  <AppIcon name="chevron-down" :class="{ rotated: expandedService === experience._path }" />
                 </button>
               </div>
 
               <div class="service-footer-container">
                 <div class="service-meta">
-                  <span class="price">{{ formatPrice(experience.price) }}</span>
-                  <span class="duration"><i class="far fa-clock"></i> {{ experience.duration }}</span>
+                  <UiPriceDisplay :price="experience.price" size="lg" class="price" />
+                  <span class="duration"><AppIcon name="clock" /> {{ experience.duration }}</span>
                 </div>
                 <div class="service-actions">
                   <NuxtLink :to="experience._path" class="btn-book">{{ $t('services.book_now') }}</NuxtLink>
@@ -61,13 +61,19 @@
 
 <script setup lang="ts">
 import { cloudinaryImage } from '~/utils/cloudinary'
+import { runSafeAsync } from '~/composables/useSafeAsync'
 
 const { locale } = useI18n()
-const { formatPrice } = useCurrency()
 
 const { data: experiences } = await useAsyncData(
   `experiences-${locale.value}`,
-  () => queryContent(`/${locale.value}/experiences`).find()
+  async () => {
+    const { data } = await runSafeAsync(
+      () => queryContent(`/${locale.value}/experiences`).find(),
+      { context: 'ServicesSection', fnName: 'fetchExperiences', fallback: [] },
+    )
+    return data ?? []
+  },
 )
 
 const loadedImages = reactive(new Set<string>())
@@ -245,7 +251,7 @@ watch(experiences, (val) => {
       font-family: inherit;
       padding: 0.25rem 0;
 
-      i {
+      .app-icon {
         font-size: 0.65rem;
         transition: transform 0.3s ease;
         &.rotated { transform: rotate(180deg); }
@@ -279,7 +285,7 @@ watch(experiences, (val) => {
         color: var(--text-secondary);
         font-size: 0.8rem;
         font-weight: 300;
-        i { margin-right: 0.3rem; }
+        .app-icon { margin-right: 0.3rem; }
       }
     }
 

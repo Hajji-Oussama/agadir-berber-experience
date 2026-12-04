@@ -6,6 +6,7 @@ author: "Agadir Berber Team"
 date: "2026-09-08"
 sitemap:
   loc: /fr/blog/quad-vs-buggy-in-agadir
+category: "desert-adventures"
 ---
 
 :trust-badges

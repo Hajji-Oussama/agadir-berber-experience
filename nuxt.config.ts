@@ -43,27 +43,17 @@ export default defineNuxtConfig({
     langDir: 'locales',
   },
 
+  runtimeConfig: {
+    public: {
+      googleAdsId: 'AW-18442780708',
+      googleAdsConversionSendTo: 'AW-18442780708/RLcWCMzOwq8dEKSAmtpE',
+    },
+  },
+
   app: {
     head: {
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1.0',
-      script: [
-        // Google Ads / gtag.js (AW-18442780708) — static <script src> tags are
-        // SSR-safe: rendered once in <head>, executed client-side only.
-        {
-          src: 'https://www.googletagmanager.com/gtag/js?id=AW-18442780708',
-          async: true,
-        },
-        {
-          innerHTML: `
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'AW-18442780708');
-  `,
-          type: 'text/javascript',
-        },
-      ],
       link: [
         // Favicon
         { rel: 'icon', type: 'image/png', href: '/favicon.png' },
@@ -82,25 +72,24 @@ export default defineNuxtConfig({
     },
   },
 
-  // Content Security Policy: allow Google Tag Manager / Google Ads while
-  // preserving the external origins the site already relies on.
+  // Content Security Policy: allow Google Ads / Analytics / DoubleClick & Cloudinary
+  // while preserving strict origin rules and existing social embeds.
   routeRules: {
     '/**': {
       headers: {
         'Content-Security-Policy': [
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://connect.facebook.net",
-          "script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://connect.facebook.net",
-          "connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com https://www.googleadservices.com https://connect.facebook.net https://api.whatsapp.com https://wa.me",
-          "img-src 'self' data: blob: https: https://www.googletagmanager.com https://*.google-analytics.com",
-          "frame-src 'self' https://www.googletagmanager.com https://www.google.com https://www.youtube.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com",
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://connect.facebook.net",
+          "script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://connect.facebook.net",
+          "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.google.com https://stats.g.doubleclick.net https://connect.facebook.net https://api.whatsapp.com https://wa.me",
+          "img-src 'self' data: blob: https: https://www.googletagmanager.com https://*.google-analytics.com https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://res.cloudinary.com",
+          "frame-src 'self' https://www.googletagmanager.com https://www.google.com https://googleads.g.doubleclick.net https://td.doubleclick.net https://www.youtube.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com",
         ].join('; '),
       },
     },
   },
 
-  // Global stylesheets (FontAwesome bundled from node_modules, glassmorphism via main.scss)
+  // Global stylesheets (glassmorphism via main.scss)
   css: [
-    '@fortawesome/fontawesome-free/css/all.min.css',
     '~/assets/styles/main.scss',
   ],
 

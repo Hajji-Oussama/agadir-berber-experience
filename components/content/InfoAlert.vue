@@ -1,12 +1,12 @@
 <template>
   <div class="info-alert">
-    <div class="info-alert-icon"><i class="fas fa-info-circle"></i></div>
+    <div class="info-alert-icon"><AppIcon name="info-circle" /></div>
     <div class="info-alert-content">
       <div class="info-alert-title" v-if="title">{{ title }}</div>
-      <p class="info-alert-text" v-if="text">{{ text }}</p>
+      <p class="info-alert-text" v-if="text">{{ formatInlineMadPrices(text) }}</p>
       <a v-if="link" :href="link" class="info-alert-link">
         {{ $t('common.learn_more') || (locale === 'ar' ? 'اكتشف المزيد' : locale === 'fr' ? 'En savoir plus' : 'Learn more') }}
-        <i class="fas fa-arrow-right info-alert-arrow"></i>
+        <AppIcon name="arrow-right" class="info-alert-arrow" />
       </a>
     </div>
   </div>
@@ -14,6 +14,7 @@
 
 <script setup lang="ts">
 const { locale } = useI18n()
+const { formatInlineMadPrices } = useCurrency()
 
 defineProps<{
   title?: string

@@ -8,7 +8,7 @@
       class="share-btn share-btn--whatsapp"
       aria-label="Share on WhatsApp"
     >
-      <i class="fab fa-whatsapp"></i>
+      <AppIcon name="whatsapp" />
     </a>
     <a
       :href="facebookUrl"
@@ -17,7 +17,7 @@
       class="share-btn share-btn--facebook"
       aria-label="Share on Facebook"
     >
-      <i class="fab fa-facebook-f"></i>
+      <AppIcon name="facebook-f" />
     </a>
     <a
       :href="twitterUrl"
@@ -26,7 +26,7 @@
       class="share-btn share-btn--twitter"
       aria-label="Share on X"
     >
-      <i class="fab fa-twitter"></i>
+      <AppIcon name="twitter" />
     </a>
   </div>
 </template>

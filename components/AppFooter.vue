@@ -6,24 +6,23 @@
           <h3>{{ $t('footer.brand') }}</h3>
           <p>{{ $t('footer.description') }}</p>
           <div class="social-links">
-            <a :href="siteConfig.social.instagram" target="_blank" aria-label="Instagram" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
-            <a :href="siteConfig.social.facebook" target="_blank" aria-label="Facebook" rel="noopener noreferrer"><i class="fab fa-facebook"></i></a>
-            <a :href="siteConfig.social.youtube" target="_blank" aria-label="YouTube" rel="noopener noreferrer"><i class="fab fa-youtube"></i></a>
+            <a :href="siteConfig.social.instagram" target="_blank" aria-label="Instagram" rel="noopener noreferrer"><AppIcon name="instagram" /></a>
+            <a :href="siteConfig.social.facebook" target="_blank" aria-label="Facebook" rel="noopener noreferrer"><AppIcon name="facebook" /></a>
+            <a :href="siteConfig.social.youtube" target="_blank" aria-label="YouTube" rel="noopener noreferrer"><AppIcon name="youtube" /></a>
           </div>
         </div>
         <div class="footer-links">
           <h4>{{ $t('footer.quick_links') }}</h4>
           <NuxtLink :to="$localePath('/#home')">{{ $t('nav.home') }}</NuxtLink>
-          <NuxtLink :to="$localePath('/#services')">{{ $t('nav.services') }}</NuxtLink>
-          <NuxtLink :to="$localePath('/#trips')">{{ $t('nav.trips') }}</NuxtLink>
+          <NuxtLink :to="$localePath('/services')">{{ $t('nav.services') }}</NuxtLink>
           <NuxtLink :to="$localePath('/blog')">{{ $t('nav.blog') }}</NuxtLink>
           <NuxtLink :to="$localePath('/#contact')">{{ $t('nav.contact') }}</NuxtLink>
         </div>
         <div class="footer-contact">
           <h4>{{ $t('footer.contact_us') }}</h4>
-          <p><a :href="`tel:${phone}`" class="contact-link"><i class="fas fa-phone"></i> {{ $t('footer.phone') }}</a></p>
-          <p><a :href="mapUrl" target="_blank" rel="noopener noreferrer" class="contact-link"><i class="fas fa-map-marker-alt"></i> {{ $t('footer.location') }}</a></p>
-          <p><a :href="`mailto:${email}`" class="contact-link"><i class="fas fa-envelope"></i> {{ email }}</a></p>
+          <p><a :href="`tel:${phone}`" class="contact-link"><AppIcon name="phone" /> {{ $t('footer.phone') }}</a></p>
+          <p><a :href="mapUrl" target="_blank" rel="noopener noreferrer" class="contact-link"><AppIcon name="map-marker-alt" /> {{ $t('footer.location') }}</a></p>
+          <p><a :href="`mailto:${email}`" class="contact-link"><AppIcon name="envelope" /> {{ email }}</a></p>
         </div>
       </div>
       <div class="footer-bottom">
@@ -40,7 +39,7 @@
         <div v-if="showLegal" class="legal-overlay" @click.self="showLegal = null">
           <div class="legal-modal glass-card">
             <button class="legal-close" @click="showLegal = null" aria-label="Close">
-              <i class="fas fa-times"></i>
+              <AppIcon name="times" />
             </button>
             <h2>{{ showLegal === 'tos' ? $t('footer.terms') : $t('footer.privacy') }}</h2>
             <div class="legal-content">
@@ -119,7 +118,7 @@ const email = computed(() => siteConfig.email.primary)
     &:hover { color: var(--text-primary); }
   }
 
-  .footer-contact i {
+  .footer-contact .app-icon {
     width: 1.5rem;
     color: var(--accent);
   }

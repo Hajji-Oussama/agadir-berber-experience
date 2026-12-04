@@ -34,7 +34,7 @@
           :aria-label="$t('testimonials.prev')"
           v-show="reviews.length > 1"
         >
-          <i class="fas fa-chevron-left"></i>
+          <AppIcon name="chevron-left" />
         </button>
 
         <div class="cards-wrapper" :style="{ minHeight: `${wrapperHeight}px` }">
@@ -54,17 +54,18 @@
                   </div>
 
                   <div class="stars">
-                    <i
+                    <AppIcon
                       v-for="n in 5"
                       :key="n"
-                      class="fas fa-star"
+                      name="star"
+                      class="fa-star"
                       :class="{
                         'star--filled': n <= reviews[current].rating,
                         'star--empty': n > reviews[current].rating,
                         'star--pop': n <= reviews[current].rating
                       }"
                       :style="n <= reviews[current].rating ? { '--star-delay': `${(n - 1) * 0.12}s` } : {}"
-                    ></i>
+                    />
                   </div>
 
                   <p class="quote">&ldquo;{{ reviews[current].text }}&rdquo;</p>
@@ -88,7 +89,7 @@
           :aria-label="$t('testimonials.next')"
           v-show="reviews.length > 1"
         >
-          <i class="fas fa-chevron-right"></i>
+          <AppIcon name="chevron-right" />
         </button>
       </div>
 

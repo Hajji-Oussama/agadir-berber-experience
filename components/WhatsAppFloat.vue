@@ -1,5 +1,5 @@
 <template>
-  <div class="whatsapp-container" ref="containerRef">
+  <div class="whatsapp-container" :class="{ 'whatsapp-container--suppressed': stickyMobileCtaActive }" ref="containerRef">
     <Transition name="tooltip">
       <div v-if="showTooltip" class="whatsapp-tooltip">
         <span class="tooltip-arrow"></span>
@@ -15,7 +15,7 @@
       aria-label="Chat on WhatsApp"
       @click.prevent="handleBooking()"
     >
-      <i class="fab fa-whatsapp"></i>
+      <AppIcon name="whatsapp" />
     </a>
   </div>
 </template>
@@ -26,6 +26,7 @@ import { getGeneralInquiryUrl, normalizeLocale } from '~/composables/useWhatsApp
 
 const { handleBooking } = useBooking()
 const { locale } = useI18n()
+const stickyMobileCtaActive = useState<boolean>('stickyMobileCtaActive', () => false)
 
 // Localized general-inquiry URL; SSR-safe href for crawlers / no-JS.
 const generalUrl = computed(() => getGeneralInquiryUrl(normalizeLocale(locale.value)))
@@ -139,6 +140,17 @@ onBeforeUnmount(() => {
     font-size: 2rem;
     bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (max-width: 768px) {
+  .whatsapp-container--suppressed {
+    .whatsapp-float,
+    .whatsapp-tooltip {
+      display: none !important;
+      animation: none !important;
+      pointer-events: none;
+    }
   }
 }
 

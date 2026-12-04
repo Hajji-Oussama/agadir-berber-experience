@@ -1,11 +1,12 @@
 ---
-title: "​A Journey into Authentic Moroccan Flavor & Heritage! 🇲🇦"
+title: "A Journey into Authentic Moroccan Flavor & Heritage! 🇲🇦"
 description: "Explore the Agadir souk, handpick fresh spices, and cook a traditional tagine with a professional chef at Kasbah Souss. Book your Moroccan cooking class today!"
 image: "/images/experiences/whats-app-image-2026-10-18-at-6-35-25-am.webp"
 author: "Agadir Berber Team"
 date: "2026-10-18"
 sitemap:
   loc: "/en/blog/a-journey-into-authentic-moroccan-flavor-heritage"
+category: "food-culture"
 ---
 :trust-badges
 

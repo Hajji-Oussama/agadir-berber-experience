@@ -6,6 +6,7 @@ author: "Agadir Berber Team"
 date: "2026-10-31"
 sitemap:
   loc: "/ar/blog/agadir-pottery-workshop-kasbat-souss"
+category: "food-culture"
 ---
 ## ورشة الفخار في أكادير: اصنع تحفتك المغربية بيديك في قصبة سوس
 

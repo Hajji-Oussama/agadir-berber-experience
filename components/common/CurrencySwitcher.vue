@@ -3,8 +3,9 @@
     <button
       v-for="cur in currencies"
       :key="cur.code"
+      type="button"
       :class="['currency-btn', { active: activeCurrency === cur.code }]"
-      @click="activeCurrency = cur.code"
+      @click="onSelectCurrency(cur.code)"
       :aria-label="cur.label"
     >
       {{ cur.code }}
@@ -13,13 +14,30 @@
 </template>
 
 <script setup lang="ts">
-const { activeCurrency } = useCurrency()
+import type { CurrencyCode } from '~/composables/useCurrency'
 
-const currencies = [
+const emit = defineEmits<{
+  select: [code: CurrencyCode]
+}>()
+
+const { activeCurrency } = useCurrency()
+const { t } = useI18n()
+const { showToast } = useToast()
+
+const currencies: { code: CurrencyCode; symbol: string; label: string }[] = [
   { code: 'EUR', symbol: '\u20AC', label: 'Euro' },
   { code: 'USD', symbol: '$', label: 'US Dollar' },
-  { code: 'MAD', symbol: 'MAD', label: 'Moroccan Dirham' }
+  { code: 'MAD', symbol: 'MAD', label: 'Moroccan Dirham' },
 ]
+
+function onSelectCurrency(code: CurrencyCode) {
+  const changed = activeCurrency.value !== code
+  activeCurrency.value = code
+  emit('select', code)
+  if (changed) {
+    showToast(t(`currency_toast.${code}`))
+  }
+}
 </script>
 
 <style scoped lang="scss">

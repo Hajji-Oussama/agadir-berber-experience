@@ -7,10 +7,16 @@ import ContentInfoAlert from '~/components/content/InfoAlert.vue'
 import ContentMapEmbed from '~/components/content/MapEmbed.vue'
 import ContentShareButtons from '~/components/content/ShareButtons.vue'
 import ContentTrustBadges from '~/components/content/TrustBadges.vue'
+import ContentPrice from '~/components/content/Price.vue'
+import ContentProseTd from '~/components/content/ProseTd.vue'
+import ContentProseP from '~/components/content/ProseP.vue'
+import ContentProseLi from '~/components/content/ProseLi.vue'
+import ContentProseStrong from '~/components/content/ProseStrong.vue'
 
 const route = useRoute()
 const { locale } = useI18n()
 import siteConfig from '~/data/siteConfig.json'
+import { runSafeAsync } from '~/composables/useSafeAsync'
 import {
   generateArticleSchema,
   extractFaqItems,
@@ -29,6 +35,11 @@ const mdcComponents = {
   'map-embed': ContentMapEmbed,
   'share-buttons': ContentShareButtons,
   'trust-badges': ContentTrustBadges,
+  price: ContentPrice,
+  td: ContentProseTd,
+  p: ContentProseP,
+  li: ContentProseLi,
+  strong: ContentProseStrong,
 }
 
 const slug = computed(() => {
@@ -40,16 +51,29 @@ const contentPath = computed(() => `/${locale.value}/blog/${slug.value}`)
 
 const { data: article } = await useAsyncData(
   `article-${contentPath.value}`,
-  () => queryContent(contentPath.value).findOne().catch(() => null)
+  async () => {
+    const { data } = await runSafeAsync(
+      () => queryContent(contentPath.value).findOne(),
+      { context: 'BlogArticlePage', fnName: 'fetchArticle', fallback: null },
+    )
+    return data ?? null
+  },
 )
 
 const { data: recentArticles } = await useAsyncData(
   `recent-articles-${locale.value}-${contentPath.value}`,
-  () => queryContent(`/${locale.value}/blog`)
-    .where({ _path: { $ne: contentPath.value } })
-    .sort({ date: -1 })
-    .limit(3)
-    .find()
+  async () => {
+    const { data } = await runSafeAsync(
+      () =>
+        queryContent(`/${locale.value}/blog`)
+          .where({ _path: { $ne: contentPath.value } })
+          .sort({ date: -1 })
+          .limit(3)
+          .find(),
+      { context: 'BlogArticlePage', fnName: 'fetchRecentArticles', fallback: [] },
+    )
+    return data ?? []
+  },
 )
 
 useSeoMeta({
@@ -118,7 +142,7 @@ const formatDate = (date: string): string => {
       <div class="article-hero-overlay"></div>
       <div class="container article-hero-content">
         <NuxtLink :to="$localePath('/blog')" class="article-back">
-          <i class="fas fa-arrow-left article-back-icon"></i>
+          <AppIcon name="arrow-left" class="article-back-icon" />
           {{ $t('blog.eyebrow') }}
         </NuxtLink>
 
@@ -128,11 +152,11 @@ const formatDate = (date: string): string => {
 
         <div class="article-meta">
           <span v-if="article.author" class="article-author">
-            <i class="fas fa-user"></i>
+            <AppIcon name="user" />
             {{ article.author }}
           </span>
           <span v-if="article.date" class="article-date">
-            <i class="far fa-calendar"></i>
+            <AppIcon name="calendar" />
             {{ formatDate(article.date) }}
           </span>
         </div>
@@ -175,7 +199,7 @@ const formatDate = (date: string): string => {
               <p v-if="post.description" class="recent-article-description">{{ post.description }}</p>
               <span class="recent-article-more">
                 {{ $t('blog.read_more') }}
-                <i class="fas fa-arrow-right"></i>
+                <AppIcon name="arrow-right" />
               </span>
             </div>
           </NuxtLink>
@@ -301,7 +325,7 @@ const formatDate = (date: string): string => {
     gap: 0.5rem;
   }
 
-  i {
+  .app-icon {
     color: var(--accent);
     font-size: 0.85rem;
   }
