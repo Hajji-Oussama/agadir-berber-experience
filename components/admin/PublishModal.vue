@@ -62,6 +62,16 @@
             <div class="publish-badge" aria-hidden="true"><AdminIcon name="check" :size="28" /></div>
             <p class="publish-message">تم النشر بنجاح إلى السيرفر الحي / Published live successfully</p>
             <span class="publish-hash" dir="ltr">#{{ commitHash }}</span>
+            <a
+              v-if="commitUrl"
+              :href="commitUrl"
+              target="_blank"
+              rel="noopener"
+              class="publish-commit-link"
+              dir="ltr"
+            >
+              View commit on GitHub ↗
+            </a>
             <button type="button" class="publish-confirm" @click="onClose">
               إغلاق / Done
             </button>
@@ -119,12 +129,13 @@ const phase = ref<Phase>('form')
 const activeStep = ref(1)
 const commitNote = ref('')
 const commitHash = ref('')
+const commitUrl = ref('')
 const errorMessage = ref<string | null>(null)
 
 const steps = [
-  { id: 1, label: 'التحقق والحفظ على القرص (Validation & Disk Save)' },
-  { id: 2, label: 'تسجيل التوثيق (Git Commit)' },
-  { id: 3, label: 'الرفع إلى السيرفر الرئيسي (Git Push origin main)' },
+  { id: 1, label: 'التحقق والحفظ (Validation & Storage Sync)' },
+  { id: 2, label: 'توثيق التعديل (Atomic Git/GitHub Commit)' },
+  { id: 3, label: 'تحديث النسخة الحية (Live Sync Complete)' },
 ]
 
 function onClose(): void {
@@ -139,7 +150,7 @@ async function publish(): Promise<void> {
   try {
     const res = await $fetch<{
       success: boolean
-      data?: { commitHash: string }
+      data?: { commitHash: string; commitUrl?: string }
       error?: { message?: string }
     }>('/api/admin/publish', {
       method: 'POST',
@@ -157,6 +168,7 @@ async function publish(): Promise<void> {
     }
     activeStep.value = 3
     commitHash.value = res.data.commitHash
+    commitUrl.value = res.data.commitUrl ?? ''
     phase.value = 'success'
     emit('published', res.data.commitHash)
   } catch (err: unknown) {
@@ -434,6 +446,13 @@ onBeforeUnmount(() => {
   color: var(--accent);
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.9rem;
+}
+
+.publish-commit-link {
+  font-size: 0.82rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .publish-modal-enter-active,

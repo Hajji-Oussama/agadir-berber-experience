@@ -1,6 +1,6 @@
-import { ADMIN_SESSION_COOKIE } from '../../../utils/admin/authGuard'
+import { clearAdminSessionCookie } from '../../../utils/admin/auth'
 
 export default defineEventHandler((event) => {
-  deleteCookie(event, ADMIN_SESSION_COOKIE, { path: '/' })
+  clearAdminSessionCookie(event)
   return { success: true }
 })

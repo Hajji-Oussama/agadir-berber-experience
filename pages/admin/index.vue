@@ -21,36 +21,26 @@
     <nav class="breadcrumbs only-desktop" aria-label="Breadcrumb">
       <span class="crumb">Studio</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-      <span class="crumb crumb--current" aria-current="page">{{ section === 'experiences' ? 'Experiences' : 'Articles' }}</span>
+      <span class="crumb crumb--current" aria-current="page">{{ activeSectionMeta.label }}</span>
     </nav>
 
-    <!-- Hub header: compact segmented switcher + high-intent CTA -->
+    <!-- Hub header: config-driven 4-tab switcher + high-intent CTA -->
     <div class="hub-header">
-      <div class="hub-switcher" role="tablist" aria-label="Content section">
-        <span class="hub-thumb" :class="{ 'hub-thumb--right': section === 'experiences' }" aria-hidden="true"></span>
+      <div class="hub-switcher" role="tablist" aria-label="CMS Studio sections">
         <button
+          v-for="tab in ADMIN_SECTIONS"
+          :key="tab.id"
           type="button"
           role="tab"
           class="hub-tab"
-          :class="{ 'hub-tab--active': section === 'articles' }"
-          :aria-selected="section === 'articles'"
-          @click="setSection('articles')"
+          :class="{ 'hub-tab--active': section === tab.id }"
+          :aria-selected="section === tab.id"
+          @click="setSection(tab.id)"
         >
-          <span class="hub-tab-icon" aria-hidden="true"><AdminIcon name="file-text" :size="18" /></span>
-          <span>Articles</span>
-          <span class="hub-tab-count">{{ counts.total }}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="hub-tab"
-          :class="{ 'hub-tab--active': section === 'experiences' }"
-          :aria-selected="section === 'experiences'"
-          @click="setSection('experiences')"
-        >
-          <span class="hub-tab-icon" aria-hidden="true"><AdminIcon name="compass" :size="18" /></span>
-          <span>Experiences</span>
-          <span class="hub-tab-count">{{ expItems.length }}</span>
+          <span class="hub-tab-icon" aria-hidden="true"><AdminIcon :name="tab.icon" :size="18" /></span>
+          <span class="hub-tab-label">{{ tab.label }}</span>
+          <span v-if="tab.id === 'articles'" class="hub-tab-count">{{ counts.total }}</span>
+          <span v-else-if="tab.id === 'experiences'" class="hub-tab-count">{{ expItems.length }}</span>
         </button>
       </div>
       <div class="hub-cta">
@@ -63,7 +53,12 @@
           <AdminIcon name="plus" :size="16" />
           <span>New Article</span>
         </button>
-        <span v-else class="hub-status" :class="{ 'hub-status--partial': expFullCoverage < expItems.length }" role="status">
+        <span
+          v-else-if="section === 'experiences'"
+          class="hub-status"
+          :class="{ 'hub-status--partial': expFullCoverage < expItems.length }"
+          role="status"
+        >
           <AdminIcon name="check" :size="15" />
           <span>{{ expFullCoverage }} of {{ expItems.length }} Active</span>
         </span>
@@ -121,7 +116,7 @@
       </div>
     </section>
 
-    <section v-else class="dash-metrics dash-metrics--exp" aria-label="Filter experiences by language">
+    <section v-else-if="section === 'experiences'" class="dash-metrics dash-metrics--exp" aria-label="Filter experiences by language">
       <button
         type="button"
         class="metric-card"
@@ -229,6 +224,17 @@
           >
             <AdminIcon name="grid" :size="16" />
           </button>
+          <button
+            type="button"
+            class="density-btn"
+            :class="{ 'density-btn--active': density === 'matrix' }"
+            :aria-pressed="density === 'matrix'"
+            title="EN / FR / AR Parity Matrix"
+            aria-label="Translation parity matrix view"
+            @click="setDensity('matrix')"
+          >
+            <AdminIcon name="globe" :size="16" />
+          </button>
         </div>
         <span class="result-count" role="status" aria-live="polite">
           {{ filteredSortedItems.length }} of {{ items.length }} shown
@@ -236,7 +242,7 @@
       </div>
     </section>
 
-    <section v-else class="dash-controls dash-controls--exp" aria-label="Search experiences">
+    <section v-else-if="section === 'experiences'" class="dash-controls dash-controls--exp" aria-label="Search experiences">
       <div class="control-search">
         <label class="visually-hidden" for="admin-search-exp">Search experiences by title or slug</label>
         <span class="search-icon" aria-hidden="true">
@@ -353,6 +359,50 @@
           />
         </div>
 
+        <!-- EN / FR / AR Translation Parity Matrix -->
+        <div v-if="density === 'matrix'" class="parity-matrix-wrap">
+          <table class="dash-table parity-table">
+            <thead>
+              <tr>
+                <th scope="col">Article Slug</th>
+                <th scope="col">EN</th>
+                <th scope="col">FR</th>
+                <th scope="col">AR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in parityRows" :key="row.slug" class="dash-row">
+                <td class="cell-article">
+                  <span class="cell-article-text">
+                    <strong class="cell-title" dir="auto">{{ row.title }}</strong>
+                    <code class="cell-slug" dir="ltr">{{ row.slug }}</code>
+                  </span>
+                </td>
+                <td v-for="loc in (['en', 'fr', 'ar'] as const)" :key="loc">
+                  <button
+                    v-if="row.locales[loc]"
+                    type="button"
+                    class="parity-pill parity-pill--ok"
+                    :title="`Edit ${loc.toUpperCase()} version`"
+                    @click="editItem(row.locales[loc]!)"
+                  >
+                    {{ loc.toUpperCase() }} ✓
+                  </button>
+                  <button
+                    v-else
+                    type="button"
+                    class="parity-pill parity-pill--missing"
+                    :title="`Create missing ${loc.toUpperCase()} translation`"
+                    @click="createMissingLocale(row.slug, loc, row.title)"
+                  >
+                    + {{ loc.toUpperCase() }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
       <!-- Mobile fallback: cards when table density is active on desktop -->
         <div v-if="density === 'table'" class="article-grid only-mobile">
           <AdminArticleCard
@@ -365,9 +415,13 @@
       </template>
     </main>
 
-    <!-- Experiences catalog: delegated to ExperienceGrid (single branch,
-      no duplication with the articles list above). -->
-    <main v-else class="dash-list dash-list--exp" aria-label="Experiences catalog">
+    <!-- Experiences catalog: Quick Price Manager + ExperienceGrid -->
+    <main v-else-if="section === 'experiences'" class="dash-list dash-list--exp" aria-label="Experiences catalog">
+      <AdminQuickPriceManager
+        v-if="!expLoading && expItems.length > 0"
+        :items="expItems"
+        @published="fetchExperiences"
+      />
       <AdminExperienceGrid
         :items="filteredExperiences"
         :loading="expLoading"
@@ -380,6 +434,16 @@
         @swap="openImageSwap"
         @copy="copyExperienceLink"
       />
+    </main>
+
+    <!-- Tab 3: Media Library (Cloudinary CDN + Local Media fallback) -->
+    <main v-else-if="section === 'media'" class="dash-list--full" aria-label="Media library">
+      <AdminMediaLibrary />
+    </main>
+
+    <!-- Tab 4: Settings & System Health -->
+    <main v-else class="dash-list--full" aria-label="Settings and system health">
+      <AdminSettingsPanel />
     </main>
 
     <Transition name="publish-toast">
@@ -492,7 +556,7 @@ const sortMode = ref<SortMode>('date-desc')
 const isNewArticleOpen = ref(false)
 const deleteTarget = ref<DashboardItem | null>(null)
 
-type Density = 'table' | 'grid'
+type Density = 'table' | 'grid' | 'matrix'
 
 // Density defaults to table on both server and client (hydration-safe);
 // the stored preference is applied after mount.
@@ -510,21 +574,22 @@ function setDensity(next: Density): void {
   }
 }
 
-// ---------- Hub switcher: Articles vs Experiences (strictly isolated states) ----------
-type HubSection = 'articles' | 'experiences'
-
+// ---------- Modular 4-tab Studio sections ----------
+import {
+  ADMIN_SECTIONS,
+  normalizeStudioSection,
+  type StudioSectionId,
+} from '~/composables/admin/adminSections'
 import type { ExperienceCatalogItem } from '~/composables/admin/experienceCatalog'
 import { primaryExpLocale } from '~/composables/admin/experienceCatalog'
 
 const route = useRoute()
 
-function sectionFromQuery(): HubSection {
-  const raw = route.query.section
-  const value = Array.isArray(raw) ? raw[0] : raw
-  return value === 'experiences' ? 'experiences' : 'articles'
-}
+const section = ref<StudioSectionId>(normalizeStudioSection(route.query.section))
 
-const section = ref<HubSection>(sectionFromQuery())
+const activeSectionMeta = computed(
+  () => ADMIN_SECTIONS.find((s) => s.id === section.value) ?? ADMIN_SECTIONS[0]
+)
 
 // Experiences state lives in its own refs — never shares arrays with the
 // articles list above (zero data duplication by construction).
@@ -540,15 +605,14 @@ const isSwapModalOpen = ref(false)
 const swapTarget = ref<{ slug: string; locale: StudioLocale } | null>(null)
 const swapSlug = ref<string | null>(null)
 
-function setSection(next: HubSection): void {
+function setSection(next: StudioSectionId): void {
   if (section.value === next) return
   section.value = next
-  // Preserve deep-linked params (e.g. locale filters); only swap `section`.
   const { section: _dropped, ...rest } = route.query
   navigateTo(
     {
       path: '/admin',
-      query: next === 'experiences' ? { ...rest, section: 'experiences' } : rest,
+      query: next === 'articles' ? rest : { ...rest, section: next },
     },
     { replace: true }
   )
@@ -730,6 +794,29 @@ function editItem(item: DashboardItem): void {
     query: { locale: item.locale, slug: item.slug },
   })
 }
+
+function createMissingLocale(slug: string, locale: StudioLocale, title: string): void {
+  navigateTo({
+    path: '/admin/editor',
+    query: { locale, slug, draft: title || slug },
+  })
+}
+
+const parityRows = computed(() => {
+  const bySlug = new Map<
+    string,
+    { slug: string; title: string; locales: Partial<Record<StudioLocale, DashboardItem>> }
+  >()
+  for (const item of filteredSortedItems.value) {
+    let row = bySlug.get(item.slug)
+    if (!row) {
+      row = { slug: item.slug, title: item.title || item.slug, locales: {} }
+      bySlug.set(item.slug, row)
+    }
+    row.locales[item.locale as StudioLocale] = item
+  }
+  return Array.from(bySlug.values())
+})
 
 function visitItem(item: DashboardItem): void {
   if (!import.meta.client) return
@@ -1714,8 +1801,10 @@ button.metric-card:active {
 .hub-switcher {
   position: relative;
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
   padding: 0.3rem;
-  border-radius: 60px;
+  border-radius: 22px;
   border: 1px solid var(--glass-border);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
@@ -1725,43 +1814,25 @@ button.metric-card:active {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Sliding active indicator */
-.hub-thumb {
-  position: absolute;
-  top: 0.3rem;
-  bottom: 0.3rem;
-  left: 0.3rem;
-  width: calc(50% - 0.3rem);
-  border-radius: 60px;
-  border: 1px solid rgba(var(--accent-rgb, 201, 168, 124), 0.55);
-  background: rgba(var(--accent-rgb, 201, 168, 124), 0.2);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hub-thumb--right {
-  transform: translateX(100%);
-}
-
 .hub-tab {
   position: relative;
   z-index: 1;
-  flex: 1 1 0;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.4rem;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
   border-radius: 60px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-heading);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
 .hub-tab:hover {
@@ -1769,8 +1840,40 @@ button.metric-card:active {
 }
 
 .hub-tab--active {
+  border-color: rgba(var(--accent-rgb, 201, 168, 124), 0.55);
+  background: rgba(var(--accent-rgb, 201, 168, 124), 0.2);
   color: var(--accent);
   font-weight: 700;
+}
+
+.dash-list--full {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.parity-matrix-wrap {
+  overflow-x: auto;
+}
+
+.parity-pill {
+  min-height: 36px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 60px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.parity-pill--ok {
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.14);
+  color: #a7f3d0;
+}
+
+.parity-pill--missing {
+  border: 1px dashed rgba(201, 168, 124, 0.55);
+  background: rgba(201, 168, 124, 0.08);
+  color: var(--accent);
 }
 
 .hub-tab-icon {
@@ -1924,12 +2027,16 @@ button.metric-card:active {
   .hub-switcher {
     width: 100%;
     box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 18px;
   }
 
   .hub-tab {
     min-height: 48px;
-    padding: 0.6rem 0.5rem;
-    font-size: 0.84rem;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.82rem;
+    border-radius: 14px;
   }
 
   .hub-tab-count {

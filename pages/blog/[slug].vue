@@ -8,6 +8,7 @@ import ContentMapEmbed from '~/components/content/MapEmbed.vue'
 import ContentShareButtons from '~/components/content/ShareButtons.vue'
 import ContentTrustBadges from '~/components/content/TrustBadges.vue'
 import ContentPrice from '~/components/content/Price.vue'
+import ContentQuickAnswer from '~/components/content/QuickAnswer.vue'
 import ContentProseTd from '~/components/content/ProseTd.vue'
 import ContentProseP from '~/components/content/ProseP.vue'
 import ContentProseLi from '~/components/content/ProseLi.vue'
@@ -19,7 +20,9 @@ import siteConfig from '~/data/siteConfig.json'
 import { runSafeAsync } from '~/composables/useSafeAsync'
 import {
   generateArticleSchema,
+  generateBreadcrumbSchema,
   extractFaqItems,
+  normalizeFrontmatterFaqs,
   generateFaqPageSchema,
   type ContentBody,
 } from '~/composables/useJsonLd'
@@ -36,6 +39,7 @@ const mdcComponents = {
   'share-buttons': ContentShareButtons,
   'trust-badges': ContentTrustBadges,
   price: ContentPrice,
+  'quick-answer': ContentQuickAnswer,
   td: ContentProseTd,
   p: ContentProseP,
   li: ContentProseLi,
@@ -82,6 +86,7 @@ useSeoMeta({
   ogTitle: () => article.value?.title ?? 'Article',
   ogDescription: () => article.value?.description ?? '',
   ogImage: () => article.value?.image ?? '',
+  twitterCard: 'summary_large_image',
 })
 
 // Dynamic Article schema (SSR-safe, reactive, non-destructive)
@@ -102,24 +107,42 @@ const articleSchema = computed(() => {
   })
 })
 
-// Auto-generated FAQPage schema whenever the markdown contains an FAQ section
+// Auto-generated FAQPage schema whenever markdown body OR frontmatter contains FAQs
 const articleFaqSchema = computed(() => {
   const body = article.value?.body as ContentBody | null | undefined
-  return generateFaqPageSchema(extractFaqItems(body))
+  const fmFaqs = normalizeFrontmatterFaqs((article.value as { faqs?: unknown } | null)?.faqs)
+  return generateFaqPageSchema([...fmFaqs, ...extractFaqItems(body)])
 })
 
+const articleBreadcrumbSchema = computed(() =>
+  generateBreadcrumbSchema([
+    { name: locale.value === 'ar' ? 'الرئيسية' : locale.value === 'fr' ? 'Accueil' : 'Home', url: `/${locale.value}` },
+    { name: locale.value === 'ar' ? 'المدونة' : locale.value === 'fr' ? 'Blog' : 'Blog', url: `/${locale.value}/blog` },
+    ...(article.value?.title ? [{ name: String(article.value.title), url: `/${locale.value}/blog/${slug.value}` }] : []),
+  ])
+)
+
 useHead(() => {
-  const scripts: { type: 'application/ld+json'; children: string }[] = []
+  const scripts: { key?: string; type: 'application/ld+json'; children: string }[] = []
   if (articleSchema.value != null) {
     scripts.push({
+      key: 'article-schema',
       type: 'application/ld+json',
       children: JSON.stringify(articleSchema.value),
     })
   }
   if (articleFaqSchema.value != null) {
     scripts.push({
+      key: 'article-faq-schema',
       type: 'application/ld+json',
       children: JSON.stringify(articleFaqSchema.value),
+    })
+  }
+  if (articleBreadcrumbSchema.value != null) {
+    scripts.push({
+      key: 'article-breadcrumb-schema',
+      type: 'application/ld+json',
+      children: JSON.stringify(articleBreadcrumbSchema.value),
     })
   }
   return { script: scripts }

@@ -1,19 +1,16 @@
-import { mkdir, writeFile, access } from 'node:fs/promises'
 import type { H3Event } from 'h3'
-import {
-  mediaRoot,
-  mediaUrlPrefixFor,
-  normalizeMediaDestination,
-  resolveSafeMediaPath,
-} from '../../utils/admin/pathGuard'
+import { requireAdminSession } from '../../utils/admin/auth'
+import { sendAdminError } from '../../utils/admin/endpointHelpers'
+import { getAdminMediaAdapter } from '../../utils/admin/media'
 import {
   ALLOWED_UPLOAD_EXTENSIONS,
   ALLOWED_UPLOAD_MIMES,
   MAX_UPLOAD_BYTES,
+  detectImageMagicBytes,
   extensionOf,
-  sanitizeImageBasename,
+  mimeForDetectedFormat,
 } from '../../utils/admin/mediaName'
-import { requireAdminSession } from '../../utils/admin/authGuard'
+import { normalizeImageFolderKey } from '../../utils/admin/pathGuard'
 
 function errorResponse(event: H3Event, statusCode: number, code: string, message: string) {
   setResponseStatus(event, statusCode)
@@ -29,15 +26,13 @@ export default defineEventHandler(async (event) => {
       return errorResponse(event, 400, 'MISSING_FILE', 'No multipart file payload received.')
     }
 
-    // `destination` may arrive as a text field inside the multipart body
-    // (preferred) or as a query param; defaults to `experiences`.
     const fieldValue = (name: string): string | undefined => {
       const part = form.find((p) => p.name === name && p.data != null && !p.filename)
       if (!part) return undefined
       return Buffer.isBuffer(part.data) ? part.data.toString('utf8') : String(part.data)
     }
 
-    const destination = normalizeMediaDestination(
+    const destination = normalizeImageFolderKey(
       fieldValue('destination') ?? getQuery(event)?.destination
     )
 
@@ -49,80 +44,65 @@ export default defineEventHandler(async (event) => {
     const bytes = Buffer.isBuffer(filePart.data)
       ? filePart.data
       : Buffer.from(filePart.data as Uint8Array)
+
     if (bytes.length > MAX_UPLOAD_BYTES) {
       return errorResponse(
         event,
         413,
         'FILE_TOO_LARGE',
-        `Image exceeds the ${MAX_UPLOAD_BYTES / (1024 * 1024)} MiB upload limit.`
+        `Image exceeds the ${Math.round(MAX_UPLOAD_BYTES / (1024 * 1024))} MiB upload limit.`
       )
     }
 
-    const mime = (filePart.type ?? '').toLowerCase().split(';')[0].trim()
-    if (mime !== '' && !ALLOWED_UPLOAD_MIMES.includes(mime)) {
+    const rawMime = (filePart.type ?? '').toLowerCase().split(';')[0].trim()
+    if (rawMime !== '' && !ALLOWED_UPLOAD_MIMES.includes(rawMime)) {
       return errorResponse(
         event,
         415,
         'UNSUPPORTED_TYPE',
-        'Only image uploads are accepted (webp, jpg, png, gif, avif).'
+        'Only image uploads are accepted (webp, jpg, png, avif). SVG and script files are rejected.'
       )
     }
 
-    const originalName = filePart.filename ?? 'image'
-    if (!ALLOWED_UPLOAD_EXTENSIONS.includes(extensionOf(originalName))) {
+    const originalName = filePart.filename ?? 'image.webp'
+    const ext = extensionOf(originalName)
+    if (!ALLOWED_UPLOAD_EXTENSIONS.includes(ext)) {
       return errorResponse(
         event,
         415,
         'UNSUPPORTED_TYPE',
-        'File extension must be one of: webp, jpg, jpeg, png, gif, avif.'
+        'File extension must be strictly one of: webp, jpg, jpeg, png, avif.'
       )
     }
 
-    // Suggested name wins when provided (client-side SEO name field);
-    // otherwise derive from the original upload filename.
+    // Binary magic-byte signature validation prevents spoofed .svg / .html / .js payloads.
+    const detectedFormat = detectImageMagicBytes(bytes)
+    if (!detectedFormat) {
+      return errorResponse(
+        event,
+        415,
+        'INVALID_IMAGE_BYTES',
+        'Unrecognized or unsafe image binary signature. Upload a genuine WebP, JPEG, PNG, or AVIF image.'
+      )
+    }
+
     const suggested = fieldValue('filename') ?? fieldValue('name') ?? ''
-    const base = sanitizeImageBasename(suggested.trim() !== '' ? suggested : originalName)
-    // Forced `.webp` per project convention (bytes stored as-is; no
-    // transcoding dependency installed — prefer real .webp sources).
-    let filename = `${base}.webp`
+    const adapter = getAdminMediaAdapter(event)
 
-    // Collision-safe: horse-riding.webp -> horse-riding-2.webp, -3, ...
-    const dir = mediaRoot(destination)
-    await mkdir(dir, { recursive: true })
-    let candidate = filename
-    let counter = 2
-    for (;;) {
-      // Throws through resolveSafeMediaPath on illegal input (400/403).
-      resolveSafeMediaPath(candidate, destination)
-      try {
-        await access(resolveSafeMediaPath(candidate, destination))
-        candidate = `${base}-${counter}.webp`
-        counter += 1
-        if (counter > 1000) {
-          return errorResponse(event, 409, 'NAME_EXHAUSTED', 'Could not find a free filename.')
-        }
-      } catch {
-        filename = candidate
-        break
-      }
-    }
+    const uploaded = await adapter.upload({
+      bytes,
+      mime: mimeForDetectedFormat(detectedFormat),
+      detectedFormat,
+      originalName,
+      suggestedName: suggested,
+      destination,
+    })
 
-    await writeFile(resolveSafeMediaPath(filename, destination), bytes)
-
-    const url = `${mediaUrlPrefixFor(destination)}${filename}`
-    return { success: true, url, filename, destination }
-  } catch (err) {
-    const statusCode =
-      typeof (err as { statusCode?: unknown }).statusCode === 'number'
-        ? (err as { statusCode: number }).statusCode
-        : 500
-    setResponseStatus(event, statusCode)
     return {
-      success: false,
-      error: {
-        code: (err as { code?: string }).code ?? 'INTERNAL_ERROR',
-        message: err instanceof Error ? err.message : 'Unexpected error.',
-      },
+      success: true,
+      ...uploaded,
     }
+  } catch (err) {
+    return sendAdminError(event, err, 'upload.post')
   }
 })

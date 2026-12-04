@@ -1,18 +1,22 @@
-import { mkdir, rename, access } from 'node:fs/promises'
-import path from 'node:path'
+import { requireAdminSession } from '../../utils/admin/auth'
+import { sendAdminError } from '../../utils/admin/endpointHelpers'
 import {
   contentDirFor,
   normalizeContentType,
-  resolveSafeContentPath,
-  findProjectRoot,
+  repoRelativeContentPath,
 } from '../../utils/admin/pathGuard'
-import { requireAdminSession } from '../../utils/admin/authGuard'
+import { getAdminStorage } from '../../utils/admin/storage'
 
 export default defineEventHandler(async (event) => {
   try {
     requireAdminSession(event)
 
-    const body = await readBody<{ locale?: unknown; slug?: unknown; type?: unknown }>(event)
+    const body = await readBody<{
+      locale?: unknown
+      slug?: unknown
+      type?: unknown
+      baseSha?: unknown
+    }>(event)
     const locale = body?.locale
     const slug = body?.slug
     if (typeof locale !== 'string' || typeof slug !== 'string') {
@@ -24,10 +28,6 @@ export default defineEventHandler(async (event) => {
     }
 
     const contentType = normalizeContentType(body?.type)
-
-    // The 6 core adventure tours are a protected catalog: experiences can be
-    // edited but never deleted through the Studio (prevents accidental loss
-    // of bookable services). Blog articles remain deletable (trash + restore).
     if (contentType === 'experience') {
       setResponseStatus(event, 403)
       return {
@@ -39,41 +39,37 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    const sourcePath = resolveSafeContentPath(locale, slug, contentType)
+    const repoPath = repoRelativeContentPath(locale, slug, contentType)
+    const storage = getAdminStorage(event)
 
     try {
-      await access(sourcePath)
-    } catch {
-      setResponseStatus(event, 404)
-      return {
-        success: false,
-        error: {
-          code: 'ARTICLE_NOT_FOUND',
-          message: `No article at content/${locale}/${contentDirFor(contentType)}/${slug}.md.`,
-        },
+      await storage.deleteFile(repoPath, {
+        commitMessage: `content(cms): remove ${slug} [${locale}/blog]`,
+        expectedSha: typeof body?.baseSha === 'string' ? body.baseSha : undefined,
+      })
+    } catch (err) {
+      if ((err as { code?: string })?.code === 'FILE_NOT_FOUND') {
+        setResponseStatus(event, 404)
+        return {
+          success: false,
+          error: {
+            code: 'ARTICLE_NOT_FOUND',
+            message: `No article at content/${locale}/${contentDirFor(contentType)}/${slug}.md.`,
+          },
+        }
       }
+      throw err
     }
 
-    // Safe trash relocation: timestamped copy under .backups/trash —
-    // never a permanent wipe without a trace.
-    const trashDir = path.join(findProjectRoot(), '.backups', 'trash', locale)
-    await mkdir(trashDir, { recursive: true })
-    const trashPath = path.join(trashDir, `${slug}_${Date.now()}.md`)
-    await rename(sourcePath, trashPath)
-
-    return { success: true, message: 'Article safely moved to trash' }
-  } catch (err) {
-    const statusCode =
-      typeof (err as { statusCode?: unknown }).statusCode === 'number'
-        ? (err as { statusCode: number }).statusCode
-        : 500
-    setResponseStatus(event, statusCode)
     return {
-      success: false,
-      error: {
-        code: (err as { code?: string }).code ?? 'INTERNAL_ERROR',
-        message: err instanceof Error ? err.message : 'Unexpected error.',
-      },
+      success: true,
+      message:
+        storage.mode === 'github'
+          ? 'Article deleted from repository'
+          : 'Article safely moved to trash',
+      mode: storage.mode,
     }
+  } catch (err) {
+    return sendAdminError(event, err, 'delete.post')
   }
 })

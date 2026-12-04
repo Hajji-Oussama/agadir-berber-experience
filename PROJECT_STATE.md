@@ -87,12 +87,49 @@ Active Workspace: `C:\Users\zerohero\Documents\projects\agadir-berber-experience
 - `components/ui/FilterBar.vue`
 - `components/ui/LoadMoreButton.vue`
 - `components/ui/StatusBanner.vue`
+- `composables/admin/adminSections.ts`
+- `components/admin/AdminMediaLibrary.vue`
+- `components/admin/AdminSettingsPanel.vue`
+- `utils/imageCompress.ts` (zero-dependency Canvas WebP compressor & resizer)
+- `utils/mdcParser.ts` (detected MDC component parser for visual re-editing)
+- `components/content/QuickAnswer.vue` (AEO summary callout with reactive currency formatting)
+- `components/admin/QuickPriceManager.vue` (multi-locale atomic tour pricing updater)
+- `public/{robots.txt,llms.txt,llms-full.txt}` (GEO AI search crawler & catalog specs)
+- `server/middleware/adminAuth.ts`
+- `server/utils/admin/serverEnv.ts`
+- `server/utils/admin/authGuard.ts` (HMAC-SHA256 sessions with exp + IP rate limiter + constant-time password check)
+- `server/utils/admin/storage/{types,githubClient,localAdapter,githubAdapter,index}.ts`
+- `server/utils/admin/media/{types,localMediaAdapter,githubMediaAdapter,cloudinaryMediaAdapter,index}.ts`
+- `server/utils/admin/cloudinary.ts` (optional CDN adapter only)
+- `server/utils/admin/configValidator.ts`
+- `server/utils/admin/endpointHelpers.ts`
 
 ---
 
-## Ready-Next Roadmap
-- **Phase 3 — Cloud-Ready `/admin` CMS Studio**
-  - Replace local filesystem writes (`server/api/admin/save.post.ts`, `publish.post.ts`, `delete.post.ts`, `upload.post.ts`) with GitHub REST API commits/PRs and Cloudinary upload presets for serverless deployment (Vercel/Cloudflare/Node).
-  - Expose `category` and `featured` fields directly in `components/admin/FrontmatterPanel.vue`.
-- **Phase 4 — Amazigh Crafts Store**
-  - Reuse `components/ui/PriceDisplay.vue`, `components/ui/FilterBar.vue`, `components/ui/LoadMoreButton.vue`, `components/ui/StatusBanner.vue`, and `composables/useCurrency.ts` / `useSafeAsync.ts` to power a localized Amazigh crafts catalog with WhatsApp checkout.
+## Completed Architecture (Phases 3, 3.1, 3.2 & 3.3 — Core Site & Cloud CMS 100% Production-Ready)
+- **Dual-Mode Storage Engine (`local` + `github`):**
+  - Automatic Vercel/Cloud detection via `STUDIO_STORAGE_MODE=auto|local|github` and `server/utils/admin/storage/index.ts`.
+  - GitHub Cloud adapter uses REST Contents API for reads/listings/drafts and shared Git Data API (`ref -> commit -> blobs -> tree -> commit -> update ref`) for atomic multi-file commits with UTF-8 Base64 encoding and `409 SHA_CONFLICT` detection.
+  - Runtime-only secret resolution via `server/utils/admin/serverEnv.ts` (`runtimeConfig` keeps empty placeholders in `nuxt.config.ts` so `.env` secrets never compile into `.output` bundles).
+- **Zero-Cost Pluggable Media Engine (`GitHub Media` + `WebP Compression` + `R2-Ready`):**
+  - Default cloud media backend on Vercel (`githubMediaAdapter.ts`) commits compressed binary image blobs directly into `public/images/{blog,experiences,shop}/` via GitHub Git Data API using `GITHUB_TOKEN` (zero third-party media billing).
+  - Client-side Canvas compressor (`utils/imageCompress.ts`) resizes oversized photos (`maxWidth: 1600`) to `0.82` WebP before upload with instant preview URLs (`download_url` / in-memory `ObjectURL`) and `~60s` Vercel rebuild indicator.
+  - `cloudinaryMediaAdapter.ts` stays strictly optional when `CLOUDINARY_*` keys are supplied; `media/index.ts` preserves a clean adapter slot for future Cloudflare R2 (`r2MediaAdapter` in Phase 4).
+  - Strict `4 MiB` upload cap (`MAX_UPLOAD_BYTES`), magic-byte signature validation (`detectImageMagicBytes` for WebP/JPEG/PNG/AVIF), and `assertSafeImageRepoPath` blocking `.svg`, `.html`, `.js`, and traversal attacks with `403`/`415`.
+- **CMS Operations & Mobile UX Upgrades (Phase 3.2):**
+  - **Visual MDC Component Editor (`utils/mdcParser.ts` + `MdcInspectorModal.vue` + `editor.vue`):** detects inline MDC tags (`:price`, `:booking-card`, `:quick-answer`, `:info-alert`, `:group-promo`, `:map-embed`, `:social-embed`, `:trust-badges`, `:share-buttons`, `:image-gallery`) as clickable chips above the editor to re-open and update props visually without hand-editing syntax.
+  - **EN / FR / AR Parity Matrix (`pages/admin/index.vue`):** grouped view by slug highlighting live locales (`EN ✓ | FR ✓ | AR ✓`) with 1-click missing translation creation.
+  - **Quick Experience Price Manager (`components/admin/QuickPriceManager.vue`):** edits MAD rates across all 6 core tours with live EUR/USD previews (`1 EUR = 1 USD = 10 MAD`) and publishes all affected `en`/`fr`/`ar` files in one single atomic commit.
+  - **Safe Delete Flow:** `DeleteConfirmModal.vue` displays full `content/<locale>/blog/<slug>.md` path with explicit `DELETE` verification and `44px+` touch targets.
+- **SEO, AEO & GEO Dominance Package (Phase 3.3):**
+  - **GEO Discovery:** `public/llms.txt`, `public/llms-full.txt` (complete catalog, Kasbat Souss basecamp GPS, verified pricing & guarantees), and `public/robots.txt` allowing major search & AI crawlers while disallowing `/admin*` and `/api/admin/`.
+  - **AEO & Rich Schemas (`composables/useJsonLd.ts` & `QuickAnswer.vue`):** `:quick-answer` reactive summary callout box registered across SSR renderers, `areaServed` & `knowsLanguage` on `LocalBusiness`/`TouristAttraction`, localized `BreadcrumbList` across `/services`, `/blog`, `/blog/[slug]`, and `/experiences/[slug]`, `FAQPage` frontmatter + body extraction + `services.vue` FAQ accordion, and bidirectional `hreflang`/`canonical`/Twitter/OpenGraph tags.
+- **Hardened Security & Strict Isolation:**
+  - Enforces `STUDIO_PASSWORD` from runtime env (`503` fail-closed when unset), `HMAC-SHA256` expiring tokens via `STUDIO_SESSION_SECRET`, `HttpOnly; SameSite=Lax; Path=/` cookies (`Secure` on HTTPS), and per-IP login rate limiting (`5` failures / `15m` -> `429` + `Retry-After`).
+  - `server/middleware/adminAuth.ts` gates all `/api/admin/**` routes outside `/api/admin/auth/*`; `/admin/**` tagged `noindex, nofollow, noarchive` and isolated from Google Ads `gtag`.
+
+---
+
+## Ready-Next Roadmap (Ready to Branch `feat/amazigh-shop`)
+- **Phase 4 — Amazigh Crafts Store (`feat/amazigh-shop`)**
+  - Register the `shop` section in `composables/admin/adminSections.ts`, optionally enable `r2MediaAdapter` in `server/utils/admin/media/index.ts` for larger media/video assets, and leverage existing whitelisted `content/{ar,en,fr}/shop/*.md`, `public/images/shop/`, `components/ui/{PriceDisplay,FilterBar,LoadMoreButton,StatusBanner}.vue`, and `composables/{useCurrency,useSafeAsync}.ts`.

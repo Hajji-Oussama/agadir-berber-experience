@@ -96,6 +96,8 @@ export function generateOrganizationSchema(): Record<string, unknown> {
       latitude: 30.3878232,
       longitude: -9.5687388,
     },
+    areaServed: ['Agadir', 'Taghazout', 'Souss-Massa', 'Morocco'],
+    knowsLanguage: ['en', 'fr', 'ar'],
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: '4.9',
@@ -361,4 +363,39 @@ export function generateServicesItemListSchema(
       }
     }),
   }
+}
+
+export interface BreadcrumbEntry {
+  name: string
+  url: string
+}
+
+export function generateBreadcrumbSchema(
+  items: BreadcrumbEntry[] | null | undefined
+): Record<string, unknown> | null {
+  const valid = (Array.isArray(items) ? items : []).filter((item) => item?.name?.trim())
+  if (!valid.length) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: valid.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name.trim(),
+      item: item.url.startsWith('http') ? item.url : `${SITE_URL}${item.url}`,
+    })),
+  }
+}
+
+export function normalizeFrontmatterFaqs(raw: unknown): FaqItem[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .map((entry) => {
+      if (!entry || typeof entry !== 'object') return null
+      const obj = entry as Record<string, unknown>
+      const question = String(obj.q ?? obj.question ?? '').trim()
+      const answer = String(obj.a ?? obj.answer ?? '').trim()
+      return question && answer ? { question, answer } : null
+    })
+    .filter((item): item is FaqItem => item !== null)
 }

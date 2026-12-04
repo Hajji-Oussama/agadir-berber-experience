@@ -10,7 +10,11 @@ import {
   getGeneralInquiryUrl,
   normalizeLocale,
 } from '~/composables/useWhatsApp'
-import { generateServicesItemListSchema } from '~/composables/useJsonLd'
+import {
+  generateBreadcrumbSchema,
+  generateFaqPageSchema,
+  generateServicesItemListSchema,
+} from '~/composables/useJsonLd'
 import type {
   FilterCategoryOption,
   FilterSortOption,
@@ -218,7 +222,78 @@ useSeoMeta({
   ogDescription: () => t('services_page.seo_description'),
   ogType: 'website',
   ogUrl: () => canonicalUrl.value,
+  twitterCard: 'summary_large_image',
 })
+
+const servicesFaqs = computed(() => {
+  if (locale.value === 'fr') {
+    return [
+      {
+        question: 'Le transfert depuis les hôtels d’Agadir et de Taghazout est-il inclus ?',
+        answer: 'Oui, la prise en charge aller-retour climatisée est incluse gratuitement depuis tous les hôtels d’Agadir, d’Anza, de Tamraght et de Taghazout.',
+      },
+      {
+        question: 'Les prix sont-ils fixes et sans commission intermédiaire ?',
+        answer: 'Oui. Vous réservez directement avec notre équipe amazighe à Kasbat Souss au tarif local fixe en MAD, EUR ou USD sans commission d’hôtel ni de courtier.',
+      },
+      {
+        question: 'Quelle est la politique d’annulation et de paiement ?',
+        answer: 'Annulation ou report 100 % gratuit jusqu’à 24 heures avant le départ. Vous réglez sur place en espèces (MAD, EUR, USD) le jour de l’expérience.',
+      },
+      {
+        question: 'Faut-il un permis de conduire pour le Quad ou le Buggy ?',
+        answer: 'Aucun permis n’est requis pour nos Quads automatiques encadrés (dès 16 ans). Un permis de conduire valide est obligatoire pour conduire le Buggy 2 places.',
+      },
+    ]
+  }
+  if (locale.value === 'ar') {
+    return [
+      {
+        question: 'هل النقل من فنادق أكادير وتغازوت مشمول مجاناً؟',
+        answer: 'نعم، النقل ذهاباً وإياباً بسيارة مكيفة مشمول مجاناً من جميع فنادق ومنتجعات أكادير، أنزا، تمراغت وتغازوت.',
+      },
+      {
+        question: 'هل الأسعار ثابتة ومباشرة بدون عمولات وسطاء؟',
+        answer: 'نعم، تحجز مباشرة مع فريقنا الأمازيغي في قصبة سوس بالأسعار المحلية الثابتة بالدرهم المغربي أو اليورو أو الدولار دون أي عمولة إضافية.',
+      },
+      {
+        question: 'ما هي سياسة الإلغاء والدفع؟',
+        answer: 'إلغاء أو تعديل الموعد مجاني 100٪ حتى 24 ساعة قبل النشاط. يتم الدفع محلياً نقداً (درهم، يورو، دولار) يوم الجولة.',
+      },
+      {
+        question: 'هل يلزم رخصة قيادة لجولات الكواد أو الباغي؟',
+        answer: 'لا تُطلب رخصة قيادة لقيادة الكواد الأوتوماتيكي برفقة المرشد (من سن 16 سنة فما فوق)، بينما يُشترط توفر رخصة قيادة سارية المفعول لسائق الباغي.',
+      },
+    ]
+  }
+  return [
+    {
+      question: 'Is hotel pickup included from Agadir and Taghazout?',
+      answer: 'Yes. Free round-trip air-conditioned transfers are included from all hotels and resorts across Agadir, Anza, Tamraght, and Taghazout.',
+    },
+    {
+      question: 'Are tour prices fixed with zero hotel or agency commissions?',
+      answer: 'Yes. Booking directly with our local Amazigh basecamp at Kasbat Souss guarantees flat transparent MAD, EUR, and USD rates with no middleman markups.',
+    },
+    {
+      question: 'What is the cancellation and payment policy?',
+      answer: 'Enjoy 100% free cancellation or rescheduling up to 24 hours before pickup. Pay in person on arrival in MAD, EUR, or USD.',
+    },
+    {
+      question: 'Do I need a driver’s license for Quad biking or the Buggy safari?',
+      answer: 'No license is required for our guided automatic Quads (minimum driver age 16). A valid car driver’s license is required to drive the 2-seater off-road Buggy.',
+    },
+  ]
+})
+
+const servicesBreadcrumbSchema = computed(() =>
+  generateBreadcrumbSchema([
+    { name: locale.value === 'ar' ? 'الرئيسية' : locale.value === 'fr' ? 'Accueil' : 'Home', url: `/${locale.value}` },
+    { name: t('nav.services'), url: `/${locale.value}/services` },
+  ])
+)
+
+const servicesFaqSchema = computed(() => generateFaqPageSchema(servicesFaqs.value))
 
 const itemListSchema = computed(() =>
   generateServicesItemListSchema(
@@ -234,16 +309,29 @@ const itemListSchema = computed(() =>
 )
 
 useHead(() => {
-  if (!itemListSchema.value) return {}
-  return {
-    script: [
-      {
-        key: 'services-item-list-schema',
-        type: 'application/ld+json',
-        children: JSON.stringify(itemListSchema.value),
-      },
-    ],
+  const scripts: { key: string; type: 'application/ld+json'; children: string }[] = []
+  if (itemListSchema.value) {
+    scripts.push({
+      key: 'services-item-list-schema',
+      type: 'application/ld+json',
+      children: JSON.stringify(itemListSchema.value),
+    })
   }
+  if (servicesBreadcrumbSchema.value) {
+    scripts.push({
+      key: 'services-breadcrumb-schema',
+      type: 'application/ld+json',
+      children: JSON.stringify(servicesBreadcrumbSchema.value),
+    })
+  }
+  if (servicesFaqSchema.value) {
+    scripts.push({
+      key: 'services-faq-schema',
+      type: 'application/ld+json',
+      children: JSON.stringify(servicesFaqSchema.value),
+    })
+  }
+  return { script: scripts }
 })
 </script>
 
@@ -439,6 +527,21 @@ useHead(() => {
 
           <div class="logistics-map">
             <ContentMapEmbed :title="$t('services_page.map_title')" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking FAQ Accordion (AEO + Tourist Clarity) -->
+    <section class="services-faq" aria-label="Frequently Asked Questions">
+      <div class="container">
+        <div class="services-faq__inner">
+          <h2>{{ locale === 'ar' ? 'الأسئلة الشائعة حول الحجز' : locale === 'fr' ? 'Questions Fréquentes sur les Réservations' : 'Booking Questions & Answers' }}</h2>
+          <div class="services-faq__list">
+            <details v-for="(faq, idx) in servicesFaqs" :key="idx" class="faq-item glass-card">
+              <summary class="faq-item__q">{{ faq.question }}</summary>
+              <p class="faq-item__a">{{ faq.answer }}</p>
+            </details>
           </div>
         </div>
       </div>
@@ -892,6 +995,51 @@ useHead(() => {
 .logistics-map {
   :deep(.map-embed) {
     margin: 0;
+  }
+}
+
+.services-faq {
+  padding: 1rem 0 1.5rem;
+
+  &__inner {
+    max-width: 860px;
+    margin: 0 auto;
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      text-align: center;
+      margin: 0 0 1.35rem;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
+.faq-item {
+  padding: 0.25rem 1.25rem;
+  border-radius: 14px;
+
+  &__q {
+    cursor: pointer;
+    padding: 0.9rem 0;
+    font-weight: 600;
+    font-size: 0.96rem;
+    color: var(--text-primary);
+    list-style: none;
+  }
+
+  &__a {
+    margin: 0 0 1rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
   }
 }
 

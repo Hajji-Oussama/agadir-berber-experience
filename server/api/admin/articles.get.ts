@@ -1,13 +1,12 @@
-import { readdir, readFile } from 'node:fs/promises'
-import path from 'node:path'
+import { requireAdminSession } from '../../utils/admin/auth'
+import { mapWithConcurrency, sendAdminError } from '../../utils/admin/endpointHelpers'
+import { parseArticleFile } from '../../utils/admin/fileOps'
 import {
   ALLOWED_LOCALES,
   contentDirFor,
-  contentRoot,
   normalizeContentType,
 } from '../../utils/admin/pathGuard'
-import { parseArticleFile } from '../../utils/admin/fileOps'
-import { requireAdminSession } from '../../utils/admin/authGuard'
+import { getAdminStorage } from '../../utils/admin/storage'
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -28,9 +27,6 @@ export default defineEventHandler(async (event) => {
     const rawLocale = Array.isArray(query.locale) ? query.locale[0] : query.locale
     const rawSearch = Array.isArray(query.search) ? query.search[0] : query.search
 
-    // `type` defaults to `blog` (backward compatible). Each call reads from
-    // exactly ONE content directory — blog and experiences states are never
-    // mixed or duplicated.
     const contentType = normalizeContentType(
       Array.isArray(query.type) ? query.type[0] : query.type
     )
@@ -41,63 +37,56 @@ export default defineEventHandler(async (event) => {
       rawLocale === 'ar' || rawLocale === 'en' || rawLocale === 'fr' ? rawLocale : 'all'
     const search = typeof rawSearch === 'string' ? rawSearch.trim().toLowerCase() : ''
 
-    const items: {
-      slug: string
-      locale: string
-      type: string
-      title: string
-      description: string
-      date: string
-      image: string
-      price: number | null
-      duration: string
-      category: string
-      path: string
-    }[] = []
+    const storage = getAdminStorage(event)
 
+    const fileTargets: { locale: string; name: string; repoPath: string }[] = []
     for (const locale of ALLOWED_LOCALES) {
-      const dir = path.join(contentRoot(), locale, contentDir)
-      let files: string[] = []
-      try {
-        files = (await readdir(dir)).filter((f) => f.endsWith('.md'))
-      } catch {
-        continue
-      }
-      for (const file of files) {
-        try {
-          const raw = await readFile(path.join(dir, file), 'utf8')
-          const { metadata } = parseArticleFile(raw)
-          const title = asString(metadata.title)
-          const slug = file.replace(/\.md$/, '')
-          if (
-            search !== '' &&
-            !title.toLowerCase().includes(search) &&
-            !slug.toLowerCase().includes(search)
-          ) {
-            continue
-          }
-          items.push({
-            slug,
-            locale,
-            type: contentType,
-            title,
-            description: asString(metadata.description),
-            date: asString(metadata.date),
-            image: asString(metadata.image),
-            price:
-              typeof metadata.price === 'number'
-                ? metadata.price
-                : Number(metadata.price) || null,
-            duration: asString(metadata.duration),
-            category: asString(metadata.category),
-            path: `content/${locale}/${contentDir}/${file}`,
-          })
-        } catch {
-          continue
-        }
+      const dir = `content/${locale}/${contentDir}`
+      const entries = await storage.listDir(dir)
+      for (const entry of entries) {
+        if (!entry.name.endsWith('.md')) continue
+        fileTargets.push({ locale, name: entry.name, repoPath: entry.path })
       }
     }
 
+    const loaded = await mapWithConcurrency(fileTargets, 6, async (target) => {
+      try {
+        const file = await storage.readFile(target.repoPath)
+        if (!file) return null
+        const { metadata } = parseArticleFile(file.content)
+        const title = asString(metadata.title)
+        const slug = target.name.replace(/\.md$/, '')
+        if (
+          search !== '' &&
+          !title.toLowerCase().includes(search) &&
+          !slug.toLowerCase().includes(search)
+        ) {
+          return null
+        }
+        return {
+          slug,
+          locale: target.locale,
+          type: contentType,
+          title,
+          description: asString(metadata.description),
+          date: asString(metadata.date),
+          image: asString(metadata.image),
+          price:
+            typeof metadata.price === 'number'
+              ? metadata.price
+              : Number(metadata.price) || null,
+          duration: asString(metadata.duration),
+          category: asString(metadata.category),
+          featured: metadata.featured === true || metadata.featured === 'true',
+          path: target.repoPath,
+          sha: file.sha,
+        }
+      } catch {
+        return null
+      }
+    })
+
+    const items = loaded.filter((item): item is NonNullable<typeof item> => item !== null)
     items.sort(
       (a, b) =>
         b.date.localeCompare(a.date) ||
@@ -121,20 +110,17 @@ export default defineEventHandler(async (event) => {
 
     return {
       success: true,
-      data: { items: pageItems, total, totalPages, currentPage, counts, type: contentType },
-    }
-  } catch (err) {
-    const statusCode =
-      typeof (err as { statusCode?: unknown }).statusCode === 'number'
-        ? (err as { statusCode: number }).statusCode
-        : 500
-    setResponseStatus(event, statusCode)
-    return {
-      success: false,
-      error: {
-        code: (err as { code?: string }).code ?? 'INTERNAL_ERROR',
-        message: err instanceof Error ? err.message : 'Unexpected error.',
+      data: {
+        items: pageItems,
+        total,
+        totalPages,
+        currentPage,
+        counts,
+        type: contentType,
+        mode: storage.mode,
       },
     }
+  } catch (err) {
+    return sendAdminError(event, err, 'articles.get')
   }
 })

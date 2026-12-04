@@ -125,6 +125,55 @@
                 <p class="mdc-hint">SocialEmbed takes platform + id — caption is preview-only, not inserted.</p>
               </template>
 
+              <template v-else-if="activeTab === 'price'">
+                <label class="mdc-field">
+                  <span class="mdc-field-label">Mode</span>
+                  <select v-model="priceMode" class="mdc-input">
+                    <option value="single">Single price (:price&#123;mad="350"&#125;)</option>
+                    <option value="range">Price range (:price&#123;min="200" max="350"&#125;)</option>
+                  </select>
+                </label>
+                <label v-if="priceMode === 'single'" class="mdc-field">
+                  <span class="mdc-field-label">Amount in MAD</span>
+                  <input v-model.number="priceMad" type="number" min="1" class="mdc-input" dir="ltr" />
+                </label>
+                <template v-else-if="activeTab === 'quick-answer'">
+                <label class="mdc-field">
+                  <span class="mdc-field-label">Question / Summary Title</span>
+                  <input v-model="quickTitle" type="text" class="mdc-input" placeholder="How much does quad biking in Agadir cost?" />
+                </label>
+                <label class="mdc-field">
+                  <span class="mdc-field-label">Direct Answer (40–60 words optimal for AEO)</span>
+                  <textarea v-model="quickAnswer" rows="3" class="mdc-input" placeholder="A 2-hour sunset quad biking tour in Agadir costs 400 MAD including free hotel pickup, helmets, and Berber mint tea."></textarea>
+                </label>
+                <p class="mdc-hint">MAD prices inside Quick Answer convert dynamically to visitor currency.</p>
+              </template>
+
+              <template v-else>
+                  <label class="mdc-field">
+                    <span class="mdc-field-label">Min MAD</span>
+                    <input v-model.number="priceMin" type="number" min="1" class="mdc-input" dir="ltr" />
+                  </label>
+                  <label class="mdc-field">
+                    <span class="mdc-field-label">Max MAD</span>
+                    <input v-model.number="priceMax" type="number" min="1" class="mdc-input" dir="ltr" />
+                  </label>
+                </template>
+                <p class="mdc-hint">Renders dynamically in EUR / USD / MAD across all pages and tables.</p>
+              </template>
+
+              <template v-else-if="activeTab === 'quick-answer'">
+                <label class="mdc-field">
+                  <span class="mdc-field-label">Question / Summary Title</span>
+                  <input v-model="quickTitle" type="text" class="mdc-input" placeholder="How much does quad biking in Agadir cost?" />
+                </label>
+                <label class="mdc-field">
+                  <span class="mdc-field-label">Direct Answer (40–60 words optimal for AEO)</span>
+                  <textarea v-model="quickAnswer" rows="3" class="mdc-input" placeholder="A 2-hour sunset quad biking tour in Agadir costs 400 MAD including free hotel pickup, helmets, and Berber mint tea."></textarea>
+                </label>
+                <p class="mdc-hint">MAD prices inside Quick Answer convert dynamically to visitor currency.</p>
+              </template>
+
               <template v-else>
                 <p class="mdc-hint">One-click insert — no configuration needed.</p>
               </template>
@@ -144,6 +193,12 @@
                       <div class="mdc-mock-promo-title">{{ promoTitle || 'Group offer title' }}</div>
                       <div class="mdc-mock-promo-discount">Save {{ promoAmount }} per person!</div>
                       <div class="mdc-mock-promo-condition">{{ promoCondition || 'Condition…' }}</div>
+                    </div>
+                  </template>
+                  <template v-else-if="activeTab === 'quick-answer'">
+                    <div class="mdc-mock-alert">
+                      <div class="mdc-mock-alert-title">{{ quickTitle || 'Quick Answer' }}</div>
+                      <p class="mdc-mock-alert-text">{{ quickAnswer || 'Direct 40-60 word answer…' }}</p>
                     </div>
                   </template>
                   <template v-else-if="activeTab === 'info-alert'">
@@ -206,7 +261,19 @@
                   <template v-else-if="activeTab === 'share-buttons'">
                     <div class="mdc-mock-share"><span></span><span></span><span></span></div>
                   </template>
-                  <template v-else>
+                  <template v-else-if="activeTab === 'quick-answer'">
+                <label class="mdc-field">
+                  <span class="mdc-field-label">Question / Summary Title</span>
+                  <input v-model="quickTitle" type="text" class="mdc-input" placeholder="How much does quad biking in Agadir cost?" />
+                </label>
+                <label class="mdc-field">
+                  <span class="mdc-field-label">Direct Answer (40–60 words optimal for AEO)</span>
+                  <textarea v-model="quickAnswer" rows="3" class="mdc-input" placeholder="A 2-hour sunset quad biking tour in Agadir costs 400 MAD including free hotel pickup, helmets, and Berber mint tea."></textarea>
+                </label>
+                <p class="mdc-hint">MAD prices inside Quick Answer convert dynamically to visitor currency.</p>
+              </template>
+
+              <template v-else>
                     <p class="mdc-hint">Visual preview not needed for this component.</p>
                   </template>
                 </div>
@@ -219,7 +286,9 @@
 
               <div class="mdc-actions">
                 <button type="button" class="mdc-cancel" @click="emit('close')">Cancel / إلغاء</button>
-                <button type="button" class="mdc-confirm" @click="insert">إدراج المكون / Insert Component</button>
+                <button type="button" class="mdc-confirm" @click="insert">
+                  {{ editingComponent ? 'تحديث المكون / Update Component' : 'إدراج المكون / Insert Component' }}
+                </button>
               </div>
             </div>
           </div>
@@ -232,8 +301,11 @@
 <script setup lang="ts">
 import { servicesCatalog } from '~/data/servicesCatalog'
 import type { StudioLocale } from '~/composables/admin/useStudio'
+import type { DetectedMdcComponent } from '~/utils/mdcParser'
 
 export type MdcTabId =
+  | 'price'
+  | 'quick-answer'
   | 'booking-card'
   | 'group-promo'
   | 'info-alert'
@@ -362,6 +434,7 @@ function buildSocialEmbedSrc(platform: SocialPlatform, id: string): string {
 const props = defineProps<{
   isOpen: boolean
   activeLocale: StudioLocale
+  editingComponent?: DetectedMdcComponent | null
 }>()
 
 const emit = defineEmits<{
@@ -370,6 +443,8 @@ const emit = defineEmits<{
 }>()
 
 const tabs: { id: MdcTabId; label: string }[] = [
+  { id: 'price', label: 'Currency Price (:price)' },
+  { id: 'quick-answer', label: 'AEO Quick Answer' },
   { id: 'booking-card', label: 'Cards' },
   { id: 'group-promo', label: 'Promo Banner' },
   { id: 'info-alert', label: 'Callout Box' },
@@ -381,7 +456,13 @@ const tabs: { id: MdcTabId; label: string }[] = [
   { id: 'prose-table', label: 'Markdown Table' },
 ]
 
-const activeTab = ref<MdcTabId>('booking-card')
+const activeTab = ref<MdcTabId>('price')
+const priceMode = ref<'single' | 'range'>('single')
+const priceMad = ref(350)
+const priceMin = ref(200)
+const priceMax = ref(350)
+const quickTitle = ref('')
+const quickAnswer = ref('')
 const bookingServiceId = ref('quad-biking')
 const promoTitle = ref('')
 const promoAmount = ref(50)
@@ -417,6 +498,15 @@ const socialPlatformHint = computed(() => {
 
 const snippet = computed(() => {
   switch (activeTab.value) {
+    case 'price':
+      if (priceMode.value === 'range') {
+        const min = Number.isFinite(priceMin.value) && priceMin.value > 0 ? priceMin.value : 200
+        const max = Number.isFinite(priceMax.value) && priceMax.value >= min ? priceMax.value : min + 100
+        return `:price{min="${min}" max="${max}"}`
+      }
+      return `:price{mad="${Number.isFinite(priceMad.value) && priceMad.value > 0 ? priceMad.value : 350}"}`
+    case 'quick-answer':
+      return `:quick-answer{title="${sanitizeMdcAttr(quickTitle.value || 'Quick Answer')}" answer="${sanitizeMdcAttr(quickAnswer.value)}"}`
     case 'booking-card': {
       const service =
         servicesCatalog.find((s) => s.id === bookingServiceId.value) ?? servicesCatalog[0]
@@ -470,10 +560,47 @@ function lockBodyScroll(lock: boolean): void {
   document.documentElement.style.overflow = lock ? 'hidden' : ''
 }
 
+function hydrateFromDetected(comp: DetectedMdcComponent): void {
+  const attrs = comp.attrs || {}
+  const validTab = tabs.some((t) => t.id === comp.tag)
+  if (validTab) activeTab.value = comp.tag as MdcTabId
+  if (comp.tag === 'price') {
+    if (attrs.min || attrs.max) {
+      priceMode.value = 'range'
+      priceMin.value = Number(attrs.min) || 200
+      priceMax.value = Number(attrs.max) || 350
+    } else {
+      priceMode.value = 'single'
+      priceMad.value = Number(attrs.mad) || 350
+    }
+  } else if (comp.tag === 'quick-answer') {
+    quickTitle.value = attrs.title || ''
+    quickAnswer.value = attrs.answer || ''
+  } else if (comp.tag === 'info-alert') {
+    alertTitle.value = attrs.title || ''
+    alertText.value = attrs.text || ''
+    alertLink.value = attrs.link || ''
+  } else if (comp.tag === 'group-promo') {
+    promoTitle.value = attrs.title || ''
+    promoAmount.value = Number(attrs.discountAmount) || 50
+    promoCondition.value = attrs.condition || ''
+  } else if (comp.tag === 'map-embed') {
+    mapTitle.value = attrs.title || ''
+  } else if (comp.tag === 'social-embed') {
+    if (attrs.platform === 'instagram' || attrs.platform === 'youtube' || attrs.platform === 'tiktok') {
+      socialPlatform.value = attrs.platform
+    }
+    socialUrl.value = attrs.id || ''
+  }
+}
+
 watch(
   () => props.isOpen,
   (open) => {
     if (open) {
+      if (props.editingComponent) {
+        hydrateFromDetected(props.editingComponent)
+      }
       lockBodyScroll(true)
       if (typeof window !== 'undefined') window.addEventListener('keydown', onEscape)
     } else {

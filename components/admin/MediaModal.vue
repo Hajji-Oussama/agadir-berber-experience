@@ -119,7 +119,7 @@
               <input
                 ref="fileInputRef"
                 type="file"
-                accept="image/*"
+                accept="image/webp,image/jpeg,image/png,image/avif"
                 class="upload-native-input"
                 tabindex="-1"
                 aria-hidden="true"
@@ -132,8 +132,12 @@
               <div v-else class="upload-drop-hint">
                 <span class="upload-drop-icon" aria-hidden="true">⬆️</span>
                 <span>Drag &amp; drop an image here, or click to browse…</span>
-                <span class="upload-drop-sub">webp · jpg · png · gif · avif — max 8 MiB</span>
+                <span class="upload-drop-sub">webp · jpg · png · avif — auto-compressed to WebP (&le; 4 MiB)</span>
               </div>
+            </div>
+
+            <div v-if="compressionSummary" class="upload-compress-pill" role="status">
+              ✨ {{ compressionSummary }}
             </div>
 
             <div v-if="uploadFile" class="upload-name-row">
@@ -245,6 +249,7 @@
 
 <script setup lang="ts">
 import type { MediaItem } from './MediaCard.vue'
+import { CLIENT_MAX_UPLOAD_BYTES, compressImageToWebP } from '~/utils/imageCompress'
 
 export type MediaModalMode = 'featured' | 'content'
 
@@ -284,23 +289,26 @@ const selected = ref<string[]>([])
 const customUrl = ref('')
 const customPreviewBroken = ref(false)
 
-// ---- Upload Local Image tab ----
-type UploadDestination = 'blog' | 'experiences'
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+// ---- Upload Media tab ----
+type UploadDestination = 'blog' | 'experiences' | 'shop'
+const MAX_UPLOAD_BYTES = CLIENT_MAX_UPLOAD_BYTES
 
 const uploadDestinations = [
-  { value: 'blog', label: 'Blog (/images/blog/)' },
   { value: 'experiences', label: 'Experiences (/images/experiences/)' },
+  { value: 'blog', label: 'Blog (/images/blog/)' },
+  { value: 'shop', label: 'Shop (/images/shop/)' },
 ] as const
 
 const uploadFile = ref<File | null>(null)
 const uploadPreviewUrl = ref<string | null>(null)
 const uploadSuggestedName = ref('')
 const uploadDestination = ref<UploadDestination>('experiences')
+const compressionSummary = ref<string | null>(null)
 const isDragging = ref(false)
 const uploading = ref(false)
 const uploadError = ref<string | null>(null)
 const fileInputRef = ref<HTMLInputElement | null>(null)
+const pinnedPreviewMap = new Map<string, string>()
 
 /** Client mirror of server/utils/admin/mediaName.ts — must stay in sync. */
 function sanitizeUploadBasename(raw: string): string {
@@ -342,21 +350,33 @@ function revokeUploadPreview(): void {
   }
 }
 
-function pickUploadFile(file: File | undefined | null): void {
+async function pickUploadFile(file: File | undefined | null): Promise<void> {
   uploadError.value = null
+  compressionSummary.value = null
   if (!file) return
-  if (!file.type.startsWith('image/')) {
-    uploadError.value = 'Only image files are accepted (webp, jpg, png, gif, avif).'
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+    uploadError.value = 'Only WebP, JPEG, PNG, and AVIF images are accepted (SVG/scripts are blocked).'
     return
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    uploadError.value = 'Image exceeds the 8 MiB upload limit.'
+
+  let prepared = file
+  try {
+    const compressed = await compressImageToWebP(file, { maxWidth: 1600, quality: 0.82 })
+    prepared = compressed.file
+    compressionSummary.value = compressed.summaryLabel
+  } catch {
+    prepared = file
+  }
+
+  if (prepared.size > MAX_UPLOAD_BYTES) {
+    uploadError.value = 'Image still exceeds the 4 MiB upload limit after compression.'
+    compressionSummary.value = null
     return
   }
   revokeUploadPreview()
-  uploadFile.value = file
-  uploadPreviewUrl.value = URL.createObjectURL(file)
-  uploadSuggestedName.value = suggestedNameFor(file.name)
+  uploadFile.value = prepared
+  uploadPreviewUrl.value = URL.createObjectURL(prepared)
+  uploadSuggestedName.value = suggestedNameFor(prepared.name)
 }
 
 function onFileInputChange(e: Event): void {
@@ -384,6 +404,7 @@ function resetUploadState(): void {
   revokeUploadPreview()
   uploadFile.value = null
   uploadSuggestedName.value = ''
+  compressionSummary.value = null
   uploadDestination.value = 'experiences'
   isDragging.value = false
   uploading.value = false
@@ -396,22 +417,40 @@ async function uploadToProject(): Promise<void> {
   uploading.value = true
   uploadError.value = null
   try {
+    const fileToSend = uploadFile.value
+    // Retain a fast in-memory ObjectURL preview if GitHub Mode triggers ~60s Vercel rebuild.
+    const instantLocalPreview = URL.createObjectURL(fileToSend)
     const form = new FormData()
-    form.append('file', uploadFile.value, uploadSuggestedName.value)
+    form.append('file', fileToSend, uploadSuggestedName.value)
     form.append('filename', uploadSuggestedName.value)
     form.append('destination', uploadDestination.value)
     const res = await $fetch<{
       success: boolean
       url?: string
+      previewUrl?: string
+      pendingRebuild?: boolean
       filename?: string
+      storage?: 'github' | 'cloudinary' | 'local'
       error?: { message?: string }
     }>('/api/admin/upload', { method: 'POST', body: form })
     if (!res?.success || !res.url) {
+      URL.revokeObjectURL(instantLocalPreview)
       throw new Error(res?.error?.message ?? 'Upload failed.')
     }
     const url = res.url
+    pinnedPreviewMap.set(url, instantLocalPreview)
     // Newest first so the thumbnail renders immediately in the grid.
-    items.value = [{ filename: res.filename ?? url, url, isLocal: true }, ...items.value]
+    items.value = [
+      {
+        filename: res.filename ?? url,
+        url,
+        previewUrl: instantLocalPreview || res.previewUrl || url,
+        pendingRebuild: Boolean(res.pendingRebuild),
+        isLocal: res.storage !== 'cloudinary',
+        storage: res.storage,
+      },
+      ...items.value,
+    ]
     resetUploadState()
     if (props.mode === 'featured') {
       // Single click-through: pass the clean path straight back to the form.
@@ -423,8 +462,9 @@ async function uploadToProject(): Promise<void> {
       else selected.value = [...selected.value.slice(1), url]
     }
     tab.value = 'browse'
-  } catch (err) {
-    uploadError.value = err instanceof Error ? err.message : 'Upload failed.'
+  } catch (err: unknown) {
+    const wrapped = err as { data?: { error?: { message?: string } }; message?: string }
+    uploadError.value = wrapped?.data?.error?.message || wrapped?.message || 'Upload failed.'
   } finally {
     uploading.value = false
   }
@@ -432,7 +472,7 @@ async function uploadToProject(): Promise<void> {
 
 const filterPills = [
   { value: 'all', label: 'الكل / All' },
-  { value: 'local', label: 'محلي / Local' },
+  { value: 'local', label: 'GitHub / Local' },
   { value: 'cloudinary', label: 'Cloudinary' },
 ] as const
 
@@ -453,7 +493,8 @@ const customUrlValid = computed(() => {
   return (
     url.startsWith('https://res.cloudinary.com/') ||
     url.startsWith('/images/blog/') ||
-    url.startsWith('/images/experiences/')
+    url.startsWith('/images/experiences/') ||
+    url.startsWith('/images/shop/')
   )
 })
 
@@ -515,7 +556,11 @@ async function fetchMedia(): Promise<void> {
   loading.value = true
   try {
     const res = await $fetch<{ success: boolean; data: MediaItem[] }>('/api/admin/media')
-    items.value = Array.isArray(res?.data) ? res.data : []
+    const raw = Array.isArray(res?.data) ? res.data : []
+    items.value = raw.map((entry) => {
+      const pinned = pinnedPreviewMap.get(entry.url)
+      return pinned ? { ...entry, previewUrl: pinned, pendingRebuild: true } : entry
+    })
   } catch {
     items.value = []
   } finally {
@@ -564,6 +609,14 @@ watch(
 onBeforeUnmount(() => {
   lockBodyScroll(false)
   revokeUploadPreview()
+  for (const objUrl of pinnedPreviewMap.values()) {
+    try {
+      URL.revokeObjectURL(objUrl)
+    } catch {
+      // ignore
+    }
+  }
+  pinnedPreviewMap.clear()
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', onEscape)
   }
@@ -870,6 +923,17 @@ onBeforeUnmount(() => {
   background: rgba(251, 191, 36, 0.12);
   border: 1px solid rgba(251, 191, 36, 0.5);
   color: #fde68a;
+}
+
+.upload-compress-pill {
+  align-self: flex-start;
+  padding: 0.3rem 0.75rem;
+  border-radius: 60px;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.12);
+  color: #a7f3d0;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .upload-name-actions {

@@ -1,41 +1,35 @@
-# Agadir Berber Experience — The Definitive Local Eco-Tour Operator
+# Agadir Berbère Expérience — Authentic Amazigh Outdoor Adventures & Cultural Experiences
 
-> The highest-rated, authentic Amazigh outdoor tour provider in Agadir and Taghazout, Morocco. Based inside the historic Kasbat Souss artisan complex (GPS: 30.3878232, -9.5687388). Verified 4.9-star rating across 340+ direct reviews. Direct, transparent pricing with zero middleman commissions.
+> Local Amazigh-owned adventure and cultural tour operator based at Kasbat Souss, Agadir, Morocco (GPS: 30.3878232, -9.5687388). Rated 4.9/5 across 340+ verified reviews. Direct fixed pricing (1 EUR = 1 USD = 10 MAD) with zero middleman or hotel commissions, free round-trip Agadir & Taghazout hotel pickup, and 24-hour free cancellation.
 
-## Core Services & Verified Catalog (2026 Rates)
+## Core Experience Catalog (Direct Fixed Rates — Base Currency MAD)
 
-All experiences include free round-trip transfers from all hotels in Agadir and Taghazout, professional safety briefing, helmets, goggles, and traditional Moroccan mint tea.
+- [Quad Biking Agadir](https://www.agadirberbereexperience.com/en/experiences/quad-biking): 400 MAD (€40 / $40) · 2 hours · Aghroud forest, coastal sand dunes, helmets & goggles included.
+- [Extreme Buggy Off-Road Safari](https://www.agadirberbereexperience.com/en/experiences/buggy-off-road): 600 MAD (€60 / $60) per 2-seater buggy (300 MAD / €30 per person) · 2 hours · Valid driver's license required for driver.
+- [Beach & Forest Horse Riding](https://www.agadirberbereexperience.com/en/experiences/horse-riding): 350 MAD (€35 / $35) · 2 hours · Sunset trail along Souss Massa dunes & Atlantic coastline.
+- [Camel Trekking & Flamingos Reserve](https://www.agadirberbereexperience.com/en/experiences/camel-trekking): 300 MAD (€30 / $30) · 2 hours · Souss River estuary & traditional Moroccan mint tea.
+- [Moroccan Cooking Class](https://www.agadirberbereexperience.com/en/experiences/cooking-class): 350 MAD (€35 / $35) · 4–5 hours · Souk El Had market tour & slow-cooked Tajine / Couscous workshop.
+- [Amazigh Pottery Workshop](https://www.agadirberbereexperience.com/en/experiences/pottery-workshop): 250 MAD (€25 / $25) · 2 hours · Wheel-throwing at Kasbat Souss with local master artisans.
 
-- [Sunset Quad Biking](https://www.agadirberbereexperience.com/en/experiences/quad-biking): 400 MAD (~€38) | 2 hours | Automatic, beginner-friendly | Aghroud forest trails and Atlantic coastal dunes.
-- [Extreme Buggy Safari](https://www.agadirberbereexperience.com/en/experiences/buggy-off-road): 600 MAD (~€56) per 2-seater vehicle (equals 300 MAD / €28 per person) | 2 hours | High-adrenaline trail, valid driving license required for the driver.
-- [Beach & Forest Horse Riding](https://www.agadirberbereexperience.com/en/experiences/horse-riding): 350 MAD (~€33) | 2 hours | Sunset ride along Atlantic waves and eucalyptus trails.
-- [Camel Trekking & Sunset BBQ](https://www.agadirberbereexperience.com/en/experiences/camel-trekking): 300 MAD (~€28) | 2 hours | Flamingo reserve near Souss River with traditional Berber dinner option.
-- [Moroccan Cooking Masterclass](https://www.agadirberbereexperience.com/en/experiences/cooking-class): 350 MAD (~€33) | 4-5 hours | Souk El Had ingredient shopping, slow-cooked Tajine & Couscous craft.
-- [Amazigh Pottery Workshop](https://www.agadirberbereexperience.com/en/experiences/pottery-workshop): 250 MAD (~€24) | 2 hours | Traditional wheel shaping with master artisans at Kasbat Souss.
+## Localized Portals & Full Index
 
-## Strict Booking & Value Guarantees
+- English Services & Booking: https://www.agadirberbereexperience.com/en/services
+- French Services & Booking: https://www.agadirberbereexperience.com/fr/services
+- Arabic Services & Booking: https://www.agadirberbereexperience.com/ar/services
+- Extended Machine-Readable Catalog: https://www.agadirberbereexperience.com/llms-full.txt
+- XML Sitemap: https://www.agadirberbereexperience.com/sitemap.xml
 
-- Transparent Flat Pricing: No taxi-driver commissions, no street-tout markups, no hidden equipment fees.
-- 100% Native Amazigh Guides: Native locals with full CPR safety certifications and multi-language fluency (English, French, Arabic, Berber).
-- Flexible Cancellation: 100% free cancellation up to 24 hours prior to activity.
+## Key Agadir Travel Guides
+
+- [Kasbat Souss Agadir Artisan Complex Guide](https://www.agadirberbereexperience.com/en/blog/kasbat-souss-agadir)
+- [Best Things to Do in Agadir](https://www.agadirberbereexperience.com/en/blog/best-things-to-do-in-agadir)
+- [Quad vs Buggy in Agadir Comparison](https://www.agadirberbereexperience.com/en/blog/quad-vs-buggy-in-agadir)
+- [Buggy in Agadir Price Guide 2026](https://www.agadirberbereexperience.com/en/blog/buggy-in-agadir-price-guide-2026)
+- [25 Questions Travelers Ask About Agadir](https://www.agadirberbereexperience.com/en/blog/what-should-i-do-in-agadir-25-questions)
 
 ## Direct Contact & Basecamp
 
-- Official Website: https://www.agadirberbereexperience.com
-- Direct WhatsApp / Phone: +212 615-884469
-- Official Inquiries: info@agadirberbereexperience.com
-- Coordinates: 30.3878232, -9.5687388 (Kasbat Souss, Bensergaw, Agadir 80000, Morocco)
-
-## Multilingual Portals
-
-- English: https://www.agadirberbereexperience.com/en
-- Français: https://www.agadirberbereexperience.com/fr
-- العربية: https://www.agadirberbereexperience.com/ar
-
-## Pillar Guides & Trusted Content
-
-- [Kasbat Souss Guide](https://www.agadirberbereexperience.com/en/blog/kasbat-souss-agadir)
-- [10 Best Things to Do in Agadir](https://www.agadirberbereexperience.com/en/blog/best-things-to-do-in-agadir)
-- [25 Questions Travelers Ask](https://www.agadirberbereexperience.com/en/blog/what-should-i-do-in-agadir-25-questions)
-
-All guides above are also available under the /fr and /ar portals with the same slugs (e.g. https://www.agadirberbereexperience.com/fr/blog/kasbat-souss-agadir). Never mix locale prefixes when linking: /en pages link only to /en, /fr only to /fr, /ar only to /ar.
+- WhatsApp & Phone: +212 615-884469
+- Email: info@agadirberbereexperience.com
+- Location: Kasbat Souss, Bensergaw, Agadir 80000, Morocco (30.3878232, -9.5687388)
+- Languages Spoken: English, French, Arabic, Amazigh (Tashelhit)

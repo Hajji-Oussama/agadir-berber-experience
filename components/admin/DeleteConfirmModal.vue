@@ -11,9 +11,9 @@
           <div class="delete-icon" aria-hidden="true"><AdminIcon name="trash" :size="34" /></div>
           <h2 class="delete-title">حذف المقال / Delete Article</h2>
           <p class="delete-text" dir="auto">
-            The article <strong>{{ title }}</strong> ({{ locale }}/{{ slug }}) will be
-            moved to the server trash (<code dir="ltr">.backups/trash/</code>). This is
-            reversible by an administrator with server access.
+            The article <strong>{{ title || slug }}</strong>
+            (<code dir="ltr">content/{{ locale }}/blog/{{ slug }}.md</code>) will be
+            moved to the server trash (<code dir="ltr">.backups/trash/</code>).
           </p>
 
           <label class="delete-field">
@@ -237,6 +237,7 @@ onBeforeUnmount(() => {
 }
 
 .delete-cancel {
+  min-height: 44px;
   padding: 0.55rem 1.1rem;
   border-radius: 60px;
   border: 1px solid var(--glass-border);
@@ -247,6 +248,7 @@ onBeforeUnmount(() => {
 }
 
 .delete-confirm {
+  min-height: 44px;
   padding: 0.55rem 1.3rem;
   border-radius: 60px;
   border: none;

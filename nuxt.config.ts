@@ -43,7 +43,19 @@ export default defineNuxtConfig({
     langDir: 'locales',
   },
 
+  // Server-only secrets live at root level with empty placeholders so build-time
+  // `.env` values are NEVER compiled into `.output` server bundles; resolved live
+  // at runtime via process.env / NUXT_* overrides.
   runtimeConfig: {
+    studioPassword: '',
+    studioSessionSecret: '',
+    studioStorageMode: 'auto',
+    githubToken: '',
+    githubRepo: '',
+    githubBranch: 'main',
+    cloudinaryCloudName: '',
+    cloudinaryApiKey: '',
+    cloudinaryApiSecret: '',
     public: {
       googleAdsId: 'AW-18442780708',
       googleAdsConversionSendTo: 'AW-18442780708/RLcWCMzOwq8dEKSAmtpE',
@@ -86,6 +98,11 @@ export default defineNuxtConfig({
         ].join('; '),
       },
     },
+    '/admin/**': {
+      headers: {
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
+      },
+    },
   },
 
   // Global stylesheets (glassmorphism via main.scss)
@@ -100,6 +117,11 @@ export default defineNuxtConfig({
           // Make design tokens from variables.scss available in every SCSS block
           additionalData: '@use "~/assets/styles/variables.scss" as *;',
         },
+      },
+    },
+    '/admin/**': {
+      headers: {
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
       },
     },
   },

@@ -46,6 +46,7 @@ import ImageGallery from '~/components/content/ImageGallery.vue'
 import TrustBadges from '~/components/content/TrustBadges.vue'
 import MapEmbed from '~/components/content/MapEmbed.vue'
 import Price from '~/components/content/Price.vue'
+import QuickAnswer from '~/components/content/QuickAnswer.vue'
 import ProseTable from '~/components/content/ProseTable.vue'
 import ProseTd from '~/components/content/ProseTd.vue'
 import ProseP from '~/components/content/ProseP.vue'
@@ -92,6 +93,7 @@ const previewComponents = {
   'trust-badges': TrustBadges,
   'map-embed': MapEmbed,
   price: Price,
+  'quick-answer': QuickAnswer,
   table: ProseTable,
   td: ProseTd,
   p: ProseP,

@@ -223,3 +223,171 @@ export function resolveSafeMediaPath(
   }
   return resolvedPath
 }
+
+export type AdminDataConfigKey = 'currencyConfig' | 'siteConfig'
+
+export const ALLOWED_DATA_CONFIG_KEYS: readonly AdminDataConfigKey[] = [
+  'currencyConfig',
+  'siteConfig',
+] as const
+
+const REPO_CONTENT_PATH_RE =
+  /^content\/(ar|en|fr)\/(blog|experiences|shop)\/([A-Za-z0-9][A-Za-z0-9_-]*)\.md$/
+const REPO_DATA_PATH_RE = /^data\/(currencyConfig|siteConfig)\.json$/
+const ALLOWED_EXTENDED_CONTENT_DIRS = new Set(['blog', 'experiences', 'shop'])
+
+/** Build canonical repo-relative path for a localized markdown document. */
+export function repoRelativeContentPath(
+  locale: string,
+  slug: string,
+  contentType: AdminContentType | 'shop' = 'blog'
+): string {
+  assertValidLocale(locale)
+  assertValidSlug(slug)
+  const dir = contentType === 'shop' ? 'shop' : contentDirFor(contentType)
+  if (!ALLOWED_EXTENDED_CONTENT_DIRS.has(dir)) {
+    throw guardError(400, 'INVALID_TYPE', 'Content directory is not allowed.')
+  }
+  return assertSafeRepoPath(`content/${locale}/${dir}/${slug}.md`)
+}
+
+/** Build canonical repo-relative path for an editable JSON data config. */
+export function repoRelativeDataPath(key: AdminDataConfigKey): string {
+  if (!ALLOWED_DATA_CONFIG_KEYS.includes(key)) {
+    throw guardError(403, 'PATH_FORBIDDEN', `Data config key "${String(key)}" is not whitelisted.`)
+  }
+  return assertSafeRepoPath(`data/${key}.json`)
+}
+
+/**
+ * Resolve `<rootDir>/data/<configKey>.json` strictly inside the repo `data/`
+ * folder. Only `currencyConfig` and `siteConfig` are writable via Admin Studio.
+ */
+export function resolveSafeDataPath(key: AdminDataConfigKey): string {
+  const rel = repoRelativeDataPath(key)
+  const root = findProjectRoot()
+  const safeDataRoot = path.resolve(root, 'data')
+  const resolved = path.resolve(root, rel)
+  if (!isWithin(safeDataRoot, resolved)) {
+    throw guardError(403, 'PATH_TRAVERSAL', 'Resolved data path escapes allowed data root.')
+  }
+  return resolved
+}
+
+/** Fast boolean predicate checking whether a repo-relative path is writable. */
+export function isRepoPathAllowed(repoPath: string): boolean {
+  if (typeof repoPath !== 'string' || repoPath === '' || repoPath.length > 260) return false
+  if (
+    repoPath.includes('\0') ||
+    repoPath.includes('\\') ||
+    repoPath.includes('..') ||
+    repoPath.startsWith('/') ||
+    /^[A-Za-z]:/.test(repoPath)
+  ) {
+    return false
+  }
+  return REPO_CONTENT_PATH_RE.test(repoPath) || REPO_DATA_PATH_RE.test(repoPath)
+}
+
+/**
+ * Strictly enforce the repo-relative writable whitelist. Blocks all attempts
+ * to access config files, server sources, dotfiles, or parent directories with
+ * HTTP 403 (`PATH_FORBIDDEN`).
+ */
+export function assertSafeRepoPath(repoPath: string): string {
+  if (typeof repoPath !== 'string' || repoPath.trim() === '') {
+    throw guardError(400, 'INVALID_PATH', 'Repository path must be a non-empty string.')
+  }
+  const normalized = repoPath.trim()
+  if (
+    normalized.includes('\0') ||
+    normalized.includes('\\') ||
+    normalized.includes('..') ||
+    normalized.startsWith('/') ||
+    /^[A-Za-z]:/.test(normalized) ||
+    normalized.includes('://')
+  ) {
+    throw guardError(403, 'PATH_FORBIDDEN', `Forbidden path syntax: ${normalized}`)
+  }
+  if (!isRepoPathAllowed(normalized)) {
+    throw guardError(
+      403,
+      'PATH_FORBIDDEN',
+      `Path "${normalized}" is outside the CMS Studio whitelist.`
+    )
+  }
+  return normalized
+}
+
+export type ImageFolderKey = 'blog' | 'experiences' | 'shop'
+
+export const ALLOWED_IMAGE_FOLDERS: readonly ImageFolderKey[] = [
+  'blog',
+  'experiences',
+  'shop',
+] as const
+
+const REPO_IMAGE_PATH_RE =
+  /^public\/images\/(blog|experiences|shop)\/([a-z0-9][a-z0-9_-]*)\.(webp|jpe?g|png|avif)$/
+
+/** Normalize image folder key (`blog` | `experiences` | `shop`). */
+export function normalizeImageFolderKey(raw: unknown): ImageFolderKey {
+  if (raw == null || raw === '') return 'experiences'
+  if (raw === 'blog' || raw === 'experiences' || raw === 'shop') return raw
+  throw guardError(
+    400,
+    'INVALID_DESTINATION',
+    'Destination must be strictly one of: blog, experiences, shop.'
+  )
+}
+
+/** Predicate checking whether a repo-relative path is an allowed binary image upload target. */
+export function isImageRepoPathAllowed(repoPath: string): boolean {
+  if (typeof repoPath !== 'string' || repoPath === '' || repoPath.length > 260) return false
+  if (
+    repoPath.includes('\0') ||
+    repoPath.includes('\\') ||
+    repoPath.includes('..') ||
+    repoPath.startsWith('/') ||
+    /^[A-Za-z]:/.test(repoPath)
+  ) {
+    return false
+  }
+  return REPO_IMAGE_PATH_RE.test(repoPath)
+}
+
+/**
+ * Strictly enforce writable image upload paths under `public/images/{blog,experiences,shop}/`.
+ * Blocks `.svg`, `.html`, `.js`, traversal `..`, uppercase/unsafe characters, and paths
+ * outside `public/images/` with HTTP 403 (`PATH_FORBIDDEN`).
+ */
+export function assertSafeImageRepoPath(repoPath: string): string {
+  if (typeof repoPath !== 'string' || repoPath.trim() === '') {
+    throw guardError(400, 'INVALID_PATH', 'Image repository path must be a non-empty string.')
+  }
+  const normalized = repoPath.trim()
+  if (
+    normalized.includes('\0') ||
+    normalized.includes('\\') ||
+    normalized.includes('..') ||
+    normalized.startsWith('/') ||
+    /^[A-Za-z]:/.test(normalized) ||
+    normalized.includes('://')
+  ) {
+    throw guardError(403, 'PATH_FORBIDDEN', `Forbidden image path syntax: ${normalized}`)
+  }
+  if (!isImageRepoPathAllowed(normalized)) {
+    throw guardError(
+      403,
+      'PATH_FORBIDDEN',
+      `Image path "${normalized}" is forbidden. Only public/images/{blog,experiences,shop}/[a-z0-9-_]+.(webp|jpg|jpeg|png|avif) are allowed.`
+    )
+  }
+  return normalized
+}
+
+/** Construct a validated `public/images/<folder>/<filename>` repo path. */
+export function repoRelativeImagePath(destination: ImageFolderKey, filename: string): string {
+  normalizeImageFolderKey(destination)
+  return assertSafeImageRepoPath(`public/images/${destination}/${filename}`)
+}

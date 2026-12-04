@@ -19,7 +19,7 @@
       </span>
     </button>
 
-    <div v-if="isExpanded && currentArticle" class="fm-body">
+    <div v-if="(isExpanded || forceExpanded) && currentArticle" class="fm-body">
       <div class="fm-fields">
         <label class="fm-field">
           <span class="fm-field-label">Title / العنوان</span>
@@ -197,28 +197,60 @@
           </div>
         </template>
 
-        <div v-if="!isExperience" class="fm-row">
-          <label class="fm-field">
-            <span class="fm-field-label">Author / الكاتب</span>
-            <input
-              v-model="currentArticle.metadata.author"
-              type="text"
-              class="fm-input"
-              placeholder="Agadir Berber Team"
-              @input="onFieldChange"
-            />
-          </label>
-          <label class="fm-field">
-            <span class="fm-field-label">Date / التاريخ</span>
-            <input
-              v-model="currentArticle.metadata.date"
-              type="date"
-              class="fm-input"
-              dir="ltr"
-              @input="onFieldChange"
-            />
-          </label>
-        </div>
+        <template v-if="!isExperience">
+          <div class="fm-row">
+            <label class="fm-field">
+              <span class="fm-field-label">Category / التصنيف</span>
+              <select
+                v-model="currentArticle.metadata.category"
+                class="fm-input"
+                dir="ltr"
+                @change="onFieldChange"
+              >
+                <option value="">— Select category —</option>
+                <option v-for="cat in blogCategoryOptions" :key="cat" :value="cat">
+                  {{ cat }}
+                </option>
+              </select>
+            </label>
+            <div class="fm-field">
+              <span class="fm-field-label">Homepage Highlight / مقال مميز</span>
+              <button
+                type="button"
+                class="fm-feature-toggle"
+                :class="{ 'fm-feature-toggle--active': isFeatured }"
+                :aria-pressed="isFeatured"
+                @click="toggleFeatured"
+              >
+                <AdminIcon name="star" :size="15" />
+                <span>{{ isFeatured ? 'Featured Article' : 'Standard Article' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="fm-row">
+            <label class="fm-field">
+              <span class="fm-field-label">Author / الكاتب</span>
+              <input
+                v-model="currentArticle.metadata.author"
+                type="text"
+                class="fm-input"
+                placeholder="Agadir Berber Team"
+                @input="onFieldChange"
+              />
+            </label>
+            <label class="fm-field">
+              <span class="fm-field-label">Date / التاريخ</span>
+              <input
+                v-model="currentArticle.metadata.date"
+                type="date"
+                class="fm-input"
+                dir="ltr"
+                @input="onFieldChange"
+              />
+            </label>
+          </div>
+        </template>
         <div v-else class="fm-row">
           <label class="fm-field">
             <span class="fm-field-label">Author (optional)</span>
@@ -263,8 +295,18 @@
 
 <script setup lang="ts">
 import type { useStudio } from '~/composables/admin/useStudio'
+import { BLOG_CATEGORIES } from '~/data/blogConfig'
 
 type Studio = ReturnType<typeof useStudio>
+
+const props = withDefaults(
+  defineProps<{
+    forceExpanded?: boolean
+  }>(),
+  {
+    forceExpanded: false,
+  }
+)
 
 const studio = inject<Studio>('cms-studio')
 if (!studio) {
@@ -275,11 +317,23 @@ const emit = defineEmits<{
   (e: 'open-media', mode: 'featured' | 'content'): void
 }>()
 
+const blogCategoryOptions = computed(() => BLOG_CATEGORIES.filter((c) => c !== 'all'))
 const currentArticle = computed(() => studio.currentArticle.value)
 const activeLocale = computed(() => studio.activeLocale.value)
 const activeType = computed(() => studio.activeType.value ?? 'blog')
 const isExperience = computed(() => activeType.value === 'experience')
 const savedSlug = computed(() => studio.activeSlug.value)
+
+const isFeatured = computed(
+  () => currentArticle.value?.metadata?.featured === true || currentArticle.value?.metadata?.featured === 'true'
+)
+
+function toggleFeatured(): void {
+  const meta = currentArticle.value?.metadata as Record<string, unknown> | undefined
+  if (!meta) return
+  meta.featured = !isFeatured.value
+  scheduleDirty()
+}
 
 const isExpanded = ref(false)
 const isSlugLocked = ref(true)
@@ -696,6 +750,27 @@ onBeforeUnmount(() => {
 .fm-input:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.fm-feature-toggle {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fm-feature-toggle--active {
+  border-color: rgba(201, 168, 124, 0.65);
+  background: rgba(201, 168, 124, 0.16);
+  color: var(--accent);
 }
 
 .fm-input:disabled {

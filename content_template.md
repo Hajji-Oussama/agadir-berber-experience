@@ -424,7 +424,9 @@ Body text with an internal link like [Sunset Quad Biking](/en/experiences/quad-b
 
 | Detail | Info |
 | --- | --- |
-| **Price** | 400 MAD per person |
+| **Price** | :price{mad="400"} per person |
+
+:quick-answer{title="How much is sunset quad biking in Agadir?" answer="A 2-hour guided sunset quad bike ride costs 400 MAD including hotel pickup, helmet, goggles, and Berber tea."}
 
 :booking-card{title="Sunset Quad Biking" price="400 MAD" link="/en/experiences/quad-biking"}
 

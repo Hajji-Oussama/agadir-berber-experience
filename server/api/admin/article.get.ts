@@ -1,13 +1,17 @@
-import { readFile } from 'node:fs/promises'
+import { requireAdminSession } from '../../utils/admin/auth'
+import { sendAdminError } from '../../utils/admin/endpointHelpers'
+import { parseArticleFile } from '../../utils/admin/fileOps'
 import {
   contentDirFor,
   normalizeContentType,
-  resolveSafeContentPath,
+  repoRelativeContentPath,
 } from '../../utils/admin/pathGuard'
-import { parseArticleFile } from '../../utils/admin/fileOps'
+import { getAdminStorage } from '../../utils/admin/storage'
 
 export default defineEventHandler(async (event) => {
   try {
+    requireAdminSession(event)
+
     const query = getQuery(event)
     const locale = Array.isArray(query.locale) ? query.locale[0] : query.locale
     const slug = Array.isArray(query.slug) ? query.slug[0] : query.slug
@@ -19,18 +23,14 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    // `type` defaults to `blog` (backward compatible); `experience`
-    // resolves into content/<locale>/experiences/. Strict localization:
-    // locale path segments are never mixed.
     const contentType = normalizeContentType(
       Array.isArray(query.type) ? query.type[0] : query.type
     )
-    const targetPath = resolveSafeContentPath(locale, slug, contentType)
+    const repoPath = repoRelativeContentPath(locale, slug, contentType)
+    const storage = getAdminStorage(event)
+    const file = await storage.readFile(repoPath)
 
-    let raw: string
-    try {
-      raw = await readFile(targetPath, 'utf8')
-    } catch {
+    if (!file) {
       setResponseStatus(event, 404)
       return {
         success: false,
@@ -43,7 +43,7 @@ export default defineEventHandler(async (event) => {
 
     let parsed: { metadata: Record<string, unknown>; body: string }
     try {
-      parsed = parseArticleFile(raw)
+      parsed = parseArticleFile(file.content)
     } catch (err) {
       setResponseStatus(event, 422)
       return {
@@ -57,20 +57,16 @@ export default defineEventHandler(async (event) => {
 
     return {
       success: true,
-      data: { metadata: parsed.metadata, rawContent: parsed.body, type: contentType },
-    }
-  } catch (err) {
-    const statusCode =
-      typeof (err as { statusCode?: unknown }).statusCode === 'number'
-        ? (err as { statusCode: number }).statusCode
-        : 500
-    setResponseStatus(event, statusCode)
-    return {
-      success: false,
-      error: {
-        code: (err as { code?: string }).code ?? 'INTERNAL_ERROR',
-        message: err instanceof Error ? err.message : 'Unexpected error.',
+      data: {
+        metadata: parsed.metadata,
+        rawContent: parsed.body,
+        type: contentType,
+        sha: file.sha,
+        path: file.path,
+        mode: storage.mode,
       },
     }
+  } catch (err) {
+    return sendAdminError(event, err, 'article.get')
   }
 })

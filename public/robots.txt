@@ -1,28 +1,73 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
-User-agent: GPTBot
+User-agent: Googlebot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
-User-agent: PerplexityBot
+User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
-User-agent: Google-Extended
+User-agent: Applebot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
 User-agent: CCBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin/
 
 Sitemap: https://www.agadirberbereexperience.com/sitemap.xml

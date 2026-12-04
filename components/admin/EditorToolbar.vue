@@ -26,7 +26,37 @@
         Clean AI Text
       </button>
       <span class="tool-sep"></span>
-      <button type="button" class="tool-btn" title="Media library" @click="openMediaLibrary">
+      <button
+        type="button"
+        class="tool-btn tool-btn--mdc"
+        title="Insert reactive price token"
+        @click="quickInsert(':price{mad=&quot;350&quot;}')"
+      >
+        <AdminIcon name="tag-price" :size="14" />
+        <span>:price</span>
+      </button>
+      <button
+        type="button"
+        class="tool-btn tool-btn--mdc"
+        title="Insert reactive price range token"
+        @click="quickInsert(':price{min=&quot;200&quot; max=&quot;350&quot;}')"
+      >
+        <span>:price range</span>
+      </button>
+      <button
+        type="button"
+        class="tool-btn tool-btn--mdc"
+        title="Insert info callout"
+        @click="quickInsert(':info-alert{title=&quot;Good to know&quot; text=&quot;Free pickup from Agadir & Taghazout hotels.&quot;}')"
+      >
+        <span>Info Box</span>
+      </button>
+      <button
+        type="button"
+        class="tool-btn"
+        title="Media library"
+        @click="openMediaLibrary"
+      >
         <AdminIcon name="image" :size="15" />
         <span>وسائط / Media</span>
       </button>
@@ -65,6 +95,7 @@ const emit = defineEmits<{
   (e: 'action', action: ToolbarAction): void
   (e: 'open-media', mode: MediaModalMode, range: EditorSelection | null): void
   (e: 'open-mdc', range: EditorSelection | null): void
+  (e: 'insert-snippet', snippet: string, range: EditorSelection | null): void
 }>()
 
 function openMediaLibrary(): void {
@@ -75,6 +106,11 @@ function openMediaLibrary(): void {
 function openMdcInspector(): void {
   const range = props.captureSelection ? props.captureSelection() : null
   emit('open-mdc', range)
+}
+
+function quickInsert(snippet: string): void {
+  const range = props.captureSelection ? props.captureSelection() : null
+  emit('insert-snippet', snippet, range)
 }
 </script>
 
@@ -132,6 +168,35 @@ function openMdcInspector(): void {
 
 .tool-btn--clean {
   color: var(--accent);
+}
+
+.tool-btn--mdc {
+  border-color: rgba(201, 168, 124, 0.25);
+  background: rgba(201, 168, 124, 0.08);
+  color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .editor-toolbar {
+    padding: 0.35rem 0.55rem;
+    gap: 0.45rem;
+  }
+
+  .toolbar-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .toolbar-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tool-btn {
+    min-height: 44px;
+    padding: 0.4rem 0.7rem;
+  }
 }
 
 .tool-sep {

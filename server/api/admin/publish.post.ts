@@ -1,240 +1,207 @@
-import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import path from 'node:path'
+import { requireAdminSession } from '../../utils/admin/auth'
+import { validateDataConfigPayload } from '../../utils/admin/configValidator'
 import {
-  contentDirFor,
+  prepareValidatedArticleWrite,
+  sendAdminError,
+} from '../../utils/admin/endpointHelpers'
+import {
+  assertSafeRepoPath,
   normalizeContentType,
-  resolveSafeContentPath,
-  findProjectRoot,
+  repoRelativeDataPath,
+  type AdminDataConfigKey,
 } from '../../utils/admin/pathGuard'
-import { validateArticlePayload } from '../../utils/admin/validator'
-import { serializeArticleFile, atomicWriteFile } from '../../utils/admin/fileOps'
-import { requireAdminSession } from '../../utils/admin/authGuard'
+import { getAdminStorage, type CommitFileChange } from '../../utils/admin/storage'
 
-const GIT_TIMEOUT_MS = 30000
-
-// In-memory mutex: Nitro may serve concurrent admin requests from one
-// process; overlapping git runs collide on .git/index.lock.
-let isPublishing = false
-
-interface GitFailure extends Error {
-  code: string
-  stderr: string
-}
-
-function runGit(args: string[], timeoutMs = GIT_TIMEOUT_MS): Promise<string> {
-  return new Promise((resolve, reject) => {
-    execFile(
-      'git',
-      args,
-      { cwd: findProjectRoot(), timeout: timeoutMs, maxBuffer: 1024 * 1024 },
-      (err, stdout, stderr) => {
-        if (err) {
-          const failure = new Error(
-            `git ${args[0] ?? ''} failed: ${(stderr || err.message).trim()}`
-          ) as GitFailure
-          failure.code = 'GIT_COMMAND_FAILED'
-          failure.stderr = stderr ?? ''
-          reject(failure)
-          return
-        }
-        resolve(stdout.trim())
-      }
-    )
-  })
-}
-
-const BLOG_KEY_ORDER = ['title', 'description', 'image', 'author', 'date', 'sitemap']
-const EXPERIENCE_KEY_ORDER = [
-  'title',
-  'description',
-  'image',
-  'price',
-  'duration',
-  'category',
-  'vehicle',
-  'seats',
-  'gallery',
-  'sitemap',
-]
-
-function isNothingToCommit(message: string): boolean {
-  return /nothing to commit|no changes added to commit|working tree clean/i.test(message)
+interface BatchFileInput {
+  locale?: unknown
+  slug?: unknown
+  type?: unknown
+  configKey?: unknown
+  metadata?: unknown
+  rawContent?: unknown
+  data?: unknown
+  action?: 'upsert' | 'delete'
+  baseSha?: unknown
 }
 
 export default defineEventHandler(async (event) => {
-  if (isPublishing) {
-    setResponseStatus(event, 409)
-    return {
-      success: false,
-      error: {
-        code: 'PUBLISH_LOCKED',
-        message: 'A publishing process is already in progress.',
-      },
-    }
-  }
-
   try {
     requireAdminSession(event)
+
     const body = await readBody<{
       locale?: unknown
       slug?: unknown
       type?: unknown
       metadata?: unknown
       rawContent?: unknown
+      baseSha?: unknown
       commitNote?: unknown
+      files?: unknown
     }>(event)
 
-    const locale = body?.locale
-    const slug = body?.slug
-    const metadata = body?.metadata as Record<string, unknown> | undefined
-    const rawContent = body?.rawContent
     const commitNote = typeof body?.commitNote === 'string' ? body.commitNote.trim() : ''
+    const warnings: string[] = []
+    const changes: CommitFileChange[] = []
+    let primaryPath = ''
+    let summaryLabel = ''
 
-    if (typeof locale !== 'string' || typeof slug !== 'string') {
-      setResponseStatus(event, 400)
-      return {
-        success: false,
-        error: { code: 'MISSING_PARAMS', message: 'Body fields locale and slug are required.' },
-      }
-    }
-
-    // `type` defaults to `blog` (backward compatible).
-    const contentType = normalizeContentType(body?.type)
-
-    const result = validateArticlePayload(
-      locale,
-      slug,
-      metadata,
-      typeof rawContent === 'string' ? rawContent : '',
-      contentType
-    )
-    if (!result.isValid) {
-      setResponseStatus(event, 400)
-      return {
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: result.errors.join(' '),
-          details: result.errors,
-        },
-      }
-    }
-
-    const targetPath = resolveSafeContentPath(locale, slug, contentType)
-    const targetRel = `content/${locale}/${contentDirFor(contentType)}/${slug}.md`
-
-    const canonicalOrder =
-      contentType === 'experience' ? EXPERIENCE_KEY_ORDER : BLOG_KEY_ORDER
-    const ordered: Record<string, unknown> = {}
-    const source = (metadata ?? {}) as Record<string, unknown>
-    for (const key of canonicalOrder) {
-      if (source[key] !== undefined) ordered[key] = source[key]
-    }
-    for (const [key, value] of Object.entries(source)) {
-      if (!(key in ordered)) ordered[key] = value
-    }
-    await atomicWriteFile(targetPath, serializeArticleFile(ordered, rawContent as string))
-
-    isPublishing = true
-    try {
-      // Step A: stage the markdown file (surgical — this exact file only).
-      try {
-        await runGit(['add', '--', targetRel])
-      } catch (err) {
-        const failure = err as GitFailure
-        failure.code = 'GIT_ADD_FAILED'
-        throw failure
-      }
-
-      // Step A2: atomic media sync — uploads land in public/images/ via the
-      // upload endpoint but were previously never staged, leaving orphaned
-      // untracked assets behind. Stage existing media dirs (existence-checked
-      // so a missing dir never fails the pathspec). No-op when clean.
-      const projectRoot = findProjectRoot()
-      const mediaDirs = ['public/images/experiences', 'public/images/blog'].filter((rel) =>
-        existsSync(path.join(projectRoot, rel))
-      )
-      if (mediaDirs.length > 0) {
-        try {
-          await runGit(['add', '--', ...mediaDirs])
-        } catch (err) {
-          const failure = err as GitFailure
-          failure.code = 'GIT_MEDIA_ADD_FAILED'
-          throw failure
+    if (Array.isArray(body?.files) && body.files.length > 0) {
+      if (body.files.length > 25) {
+        setResponseStatus(event, 400)
+        return {
+          success: false,
+          error: {
+            code: 'BATCH_TOO_LARGE',
+            message: 'Atomic batch publish accepts at most 25 files per commit.',
+          },
         }
       }
 
-      // Step A3: verify which public/ assets are staged for this commit
-      // (observability — never blocks the publish on inspection failure).
-      let mediaSynced: string[] = []
-      try {
-        const statusOut = await runGit(['status', '--porcelain', '--', 'public/images'])
-        mediaSynced = statusOut
-          .split('\n')
-          .map((line) => line.trim())
-          .filter((line) => line.length > 0)
-          .map((line) => {
-            const entry = line.slice(2).trim()
-            const arrow = entry.lastIndexOf(' -> ')
-            return arrow >= 0 ? entry.slice(arrow + 4) : entry
+      for (const rawEntry of body.files as BatchFileInput[]) {
+        if (typeof rawEntry?.configKey === 'string') {
+          const key = rawEntry.configKey as AdminDataConfigKey
+          const repoPath = repoRelativeDataPath(key)
+          const valid = validateDataConfigPayload(key, rawEntry.data)
+          if (!valid.isValid) {
+            setResponseStatus(event, 400)
+            return {
+              success: false,
+              error: {
+                code: 'VALIDATION_ERROR',
+                message: valid.errors.join(' '),
+                details: valid.errors,
+              },
+            }
+          }
+          changes.push({
+            path: assertSafeRepoPath(repoPath),
+            content: `${JSON.stringify(valid.normalized, null, 2)}\n`,
+            action: 'upsert',
+            ...(typeof rawEntry.baseSha === 'string' && rawEntry.baseSha
+              ? { baseSha: rawEntry.baseSha }
+              : {}),
           })
-      } catch {
-        mediaSynced = []
+          continue
+        }
+
+        const locale = rawEntry?.locale
+        const slug = rawEntry?.slug
+        if (typeof locale !== 'string' || typeof slug !== 'string') {
+          setResponseStatus(event, 400)
+          return {
+            success: false,
+            error: {
+              code: 'MISSING_PARAMS',
+              message: 'Each file entry requires locale & slug or configKey.',
+            },
+          }
+        }
+
+        if (rawEntry.action === 'delete') {
+          const contentType = normalizeContentType(rawEntry.type)
+          if (contentType === 'experience') {
+            setResponseStatus(event, 403)
+            return {
+              success: false,
+              error: {
+                code: 'EXPERIENCE_DELETE_FORBIDDEN',
+                message: 'Experiences cannot be deleted.',
+              },
+            }
+          }
+          changes.push({
+            path: assertSafeRepoPath(`content/${locale}/blog/${slug}.md`),
+            content: '',
+            action: 'delete',
+            ...(typeof rawEntry.baseSha === 'string' && rawEntry.baseSha
+              ? { baseSha: rawEntry.baseSha }
+              : {}),
+          })
+          continue
+        }
+
+        const prepared = prepareValidatedArticleWrite({
+          locale,
+          slug,
+          type: rawEntry.type,
+          metadata: (rawEntry.metadata ?? {}) as Record<string, unknown>,
+          rawContent: typeof rawEntry.rawContent === 'string' ? rawEntry.rawContent : '',
+          baseSha: typeof rawEntry.baseSha === 'string' ? rawEntry.baseSha : undefined,
+        })
+        if (!prepared.ok) {
+          setResponseStatus(event, 400)
+          return {
+            success: false,
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: prepared.errors.join(' '),
+              details: prepared.errors,
+            },
+          }
+        }
+        changes.push(prepared.data.change)
+        warnings.push(...prepared.data.warnings)
       }
 
-      // Step B: atomic commit of content + media (tolerate clean tree —
-      // file may be byte-identical and no media pending).
-      const commitMsg = commitNote
-        ? `content(cms): publish ${slug} [${locale}/${contentType}] with synced media assets - ${commitNote}`
-        : `content(cms): publish ${slug} [${locale}/${contentType}] with synced media assets`
-      try {
-        await runGit(['commit', '-m', commitMsg])
-      } catch (err) {
-        const failure = err as GitFailure
-        if (!isNothingToCommit(`${failure.message} ${failure.stderr ?? ''}`)) {
-          failure.code = 'GIT_COMMIT_FAILED'
-          throw failure
+      primaryPath = changes[0]?.path ?? ''
+      summaryLabel = `content(cms): batch publish ${changes.length} file${changes.length === 1 ? '' : 's'}`
+    } else {
+      const locale = body?.locale
+      const slug = body?.slug
+      if (typeof locale !== 'string' || typeof slug !== 'string') {
+        setResponseStatus(event, 400)
+        return {
+          success: false,
+          error: { code: 'MISSING_PARAMS', message: 'Body fields locale and slug are required.' },
         }
       }
 
-      // Step C: push with strict timeout.
-      try {
-        await runGit(['push', 'origin', 'main'], GIT_TIMEOUT_MS)
-      } catch (err) {
-        const failure = err as GitFailure
-        failure.code = 'GIT_PUSH_FAILED'
-        throw failure
+      const prepared = prepareValidatedArticleWrite({
+        locale,
+        slug,
+        type: body?.type,
+        metadata: (body?.metadata ?? {}) as Record<string, unknown>,
+        rawContent: typeof body?.rawContent === 'string' ? body.rawContent : '',
+        baseSha: typeof body?.baseSha === 'string' ? body.baseSha : undefined,
+      })
+      if (!prepared.ok) {
+        setResponseStatus(event, 400)
+        return {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: prepared.errors.join(' '),
+            details: prepared.errors,
+          },
+        }
       }
 
-      // Step D: capture hash.
-      const commitHash = await runGit(['rev-parse', '--short', 'HEAD'])
-
-      return {
-        success: true,
-        data: {
-          commitHash,
-          publishedAt: new Date().toISOString(),
-          targetFile: targetRel,
-          mediaSynced,
-          warnings: result.warnings,
-        },
-      }
-    } finally {
-      isPublishing = false
+      changes.push(prepared.data.change)
+      warnings.push(...prepared.data.warnings)
+      primaryPath = prepared.data.repoPath
+      summaryLabel = `content(cms): publish ${slug} [${locale}/${prepared.data.contentType}]`
     }
-  } catch (err) {
-    const statusCode =
-      typeof (err as { statusCode?: unknown }).statusCode === 'number'
-        ? (err as { statusCode: number }).statusCode
-        : 500
-    setResponseStatus(event, statusCode)
+
+    const commitMessage = commitNote ? `${summaryLabel} - ${commitNote}` : summaryLabel
+    const storage = getAdminStorage(event)
+    const result = await storage.publishBatch(changes, commitMessage)
+
     return {
-      success: false,
-      error: {
-        code: (err as { code?: string }).code ?? 'INTERNAL_ERROR',
-        message: err instanceof Error ? err.message : 'Unexpected error.',
+      success: true,
+      data: {
+        commitHash: result.shortSha,
+        commitSha: result.commitSha,
+        commitUrl: result.commitUrl,
+        mode: result.mode,
+        branch: result.branch,
+        publishedAt: result.publishedAt,
+        targetFile: primaryPath,
+        filesCommitted: result.filesCommitted,
+        mediaSynced: [],
+        warnings,
       },
     }
+  } catch (err) {
+    return sendAdminError(event, err, 'publish.post')
   }
 })

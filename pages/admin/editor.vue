@@ -1,5 +1,9 @@
 <template>
-  <div class="studio-shell" dir="ltr">
+  <div
+    class="studio-shell"
+    :class="`studio-shell--mobile-${mobileTab}`"
+    dir="ltr"
+  >
     <!-- Auth-gated by layouts/admin.vue: this subtree only mounts when authenticated -->
     <AdminStudioHeader
       v-if="!isZenMode"
@@ -21,6 +25,45 @@
       @logout="logout"
     />
 
+    <!-- Mobile (<768px) Segmented Switcher: [ Details | Write | Preview ] -->
+    <nav
+      v-if="!loading && currentArticle && !isZenMode"
+      class="mobile-segmented"
+      role="tablist"
+      aria-label="Mobile workspace view"
+    >
+      <button
+        type="button"
+        role="tab"
+        class="mobile-seg-btn"
+        :class="{ 'mobile-seg-btn--active': mobileTab === 'details' }"
+        :aria-selected="mobileTab === 'details'"
+        @click="mobileTab = 'details'"
+      >
+        Details
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="mobile-seg-btn"
+        :class="{ 'mobile-seg-btn--active': mobileTab === 'write' }"
+        :aria-selected="mobileTab === 'write'"
+        @click="mobileTab = 'write'"
+      >
+        Write
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="mobile-seg-btn"
+        :class="{ 'mobile-seg-btn--active': mobileTab === 'preview' }"
+        :aria-selected="mobileTab === 'preview'"
+        @click="setMobilePreview()"
+      >
+        Preview
+      </button>
+    </nav>
+
     <button
       v-if="isZenMode"
       type="button"
@@ -31,26 +74,35 @@
       ✕ خروج من وضع التركيز (Esc)
     </button>
 
-    <div v-if="hasDraft && !isZenMode" class="draft-banner">
-      <span>
-        توجد مسودة محلية أحدث من النسخة المحفوظة على القرص.
-        <span v-if="draftTime">({{ draftTime }})</span>
-      </span>
-      <span class="draft-banner-actions">
-        <button type="button" class="draft-btn draft-btn--restore" @click="onRestoreDraft">
-          استعادة المسودة
-        </button>
-        <button type="button" class="draft-btn" @click="onDismissDraft">
-          تجاهل
-        </button>
-      </span>
+    <UiStatusBanner
+      v-if="isOffline && !isZenMode"
+      class="studio-status-banner"
+      tone="warning"
+      title="Offline Mode / غير متصل"
+      message="Your browser is offline. Local autosave stays active; Publish and Upload pause until reconnected."
+    />
+
+    <div v-if="hasDraft && !isZenMode" class="draft-banner-wrap">
+      <UiStatusBanner
+        class="studio-status-banner"
+        tone="info"
+        title="Unsaved Local Draft Found"
+        :message="`A newer local draft exists (${draftTime ?? 'recently'}). Restore it or dismiss to keep disk content.`"
+        action-label="Restore Draft"
+        @action="onRestoreDraft"
+      />
+      <button type="button" class="draft-dismiss-link" @click="onDismissDraft">
+        Dismiss
+      </button>
     </div>
 
-    <AdminFrontmatterPanel
-      v-if="!loading && currentArticle && !isZenMode"
-      ref="panelRef"
-      @open-media="openMediaModal"
-    />
+    <div v-if="!loading && currentArticle && !isZenMode" class="fm-wrapper">
+      <AdminFrontmatterPanel
+        ref="panelRef"
+        :force-expanded="mobileTab === 'details'"
+        @open-media="openMediaModal"
+      />
+    </div>
 
     <main class="studio-main">
       <div v-if="loading" class="studio-empty">Loading articles… / جاري التحميل…</div>
@@ -69,7 +121,20 @@
               @action="handleToolbarAction"
               @open-media="openMediaModal"
               @open-mdc="openMdcModal"
+              @insert-snippet="onQuickInsertSnippet"
             />
+            <div v-if="detectedMdc.length > 0" class="mdc-detected-bar" aria-label="Edit detected MDC components">
+              <span class="mdc-detected-label">Edit MDC:</span>
+              <button
+                v-for="comp in detectedMdc"
+                :key="comp.id"
+                type="button"
+                class="mdc-detected-chip"
+                @click="openMdcEdit(comp)"
+              >
+                {{ comp.label }}
+              </button>
+            </div>
             <ClientOnly>
               <AdminCodeEditor
                 v-if="currentArticle"
@@ -129,7 +194,8 @@
     <AdminMdcInspectorModal
       :is-open="isMdcModalOpen"
       :active-locale="activeLocale"
-      @close="isMdcModalOpen = false"
+      :editing-component="editingMdc"
+      @close="closeMdcModal"
       @insert="onInsertMdc"
     />
 
@@ -189,6 +255,8 @@ import {
 import type { StudioLocale, StudioContentType, ViewMode } from '~/composables/admin/useStudio'
 import { useMdcRenderer } from '~/composables/admin/useMdcRenderer'
 import { useAutosave } from '~/composables/admin/useAutosave'
+import { useOnlineStatus } from '~/composables/useSafeAsync'
+import { detectMdcComponents, type DetectedMdcComponent } from '~/utils/mdcParser'
 
 definePageMeta({
   layout: 'admin',
@@ -346,15 +414,38 @@ function onInsertContent(snippet: string): void {
   isMediaModalOpen.value = false
 }
 
+const editingMdc = ref<DetectedMdcComponent | null>(null)
+const detectedMdc = computed(() =>
+  detectMdcComponents(currentArticle.value?.rawContent ?? '')
+)
+
 function openMdcModal(range?: { from: number; to: number } | null): void {
+  editingMdc.value = null
   savedCursorRange.value = range ?? captureEditorRange()
   isMdcModalOpen.value = true
+}
+
+function openMdcEdit(comp: DetectedMdcComponent): void {
+  editingMdc.value = comp
+  savedCursorRange.value = { from: comp.start, to: comp.end }
+  isMdcModalOpen.value = true
+}
+
+function closeMdcModal(): void {
+  editingMdc.value = null
+  isMdcModalOpen.value = false
 }
 
 function onInsertMdc(snippet: string): void {
   codeEditorRef.value?.insertSnippet(snippet, savedCursorRange.value ?? undefined)
   checkDirty()
+  editingMdc.value = null
   isMdcModalOpen.value = false
+}
+
+function onQuickInsertSnippet(snippet: string, range?: { from: number; to: number } | null): void {
+  codeEditorRef.value?.insertSnippet(snippet, range ?? undefined)
+  checkDirty()
 }
 
 function handleToolbarAction(action: string): void {
@@ -493,6 +584,14 @@ function isStudioLocale(value: unknown): value is StudioLocale {
 const contentSegment = computed(() => routeSegmentForType(activeType.value))
 
 const isZenMode = ref(false)
+type MobileEditorTab = 'details' | 'write' | 'preview'
+const mobileTab = ref<MobileEditorTab>('write')
+const { isOffline } = useOnlineStatus()
+
+function setMobilePreview(): void {
+  mobileTab.value = 'preview'
+  flushNow(currentArticle.value?.rawContent ?? '')
+}
 
 // Auth state is owned by layouts/admin.vue; this page initializes its
 // workspace only once the layout confirms the session.
@@ -812,6 +911,65 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 767px) {
+  .mobile-segmented {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3rem;
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(10, 14, 26, 0.75);
+    flex-shrink: 0;
+  }
+
+  .mobile-seg-btn {
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobile-seg-btn--active {
+    border-color: rgba(201, 168, 124, 0.65);
+    background: rgba(201, 168, 124, 0.2);
+    color: var(--accent);
+  }
+
+  .studio-shell--mobile-details .studio-main {
+    display: none;
+  }
+
+  .studio-shell--mobile-details .fm-wrapper {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding-bottom: 5rem;
+  }
+
+  .studio-shell--mobile-write .fm-wrapper,
+  .studio-shell--mobile-preview .fm-wrapper {
+    display: none;
+  }
+
+  .studio-shell--mobile-write :deep(.split-tabs),
+  .studio-shell--mobile-preview :deep(.split-tabs) {
+    display: none;
+  }
+
+  .studio-shell--mobile-write :deep(.pane--right),
+  .studio-shell--mobile-preview :deep(.pane--left) {
+    display: none !important;
+  }
+
+  .studio-shell--mobile-write :deep(.pane--left),
+  .studio-shell--mobile-preview :deep(.pane--right) {
+    display: flex !important;
+    width: 100% !important;
+    padding-bottom: 4.5rem;
+  }
+
   .mobile-action-bar {
     position: fixed;
     bottom: 0.75rem;
@@ -829,6 +987,83 @@ onBeforeUnmount(() => {
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
   }
+}
+
+.mobile-segmented {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mobile-segmented {
+    display: grid;
+  }
+}
+
+.studio-status-banner {
+  margin: 0.5rem 0.9rem !important;
+  max-width: none !important;
+  padding: 0.65rem 1rem !important;
+}
+
+.draft-banner-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline-end: 0.9rem;
+}
+
+.draft-banner-wrap .studio-status-banner {
+  flex: 1 1 auto;
+}
+
+.draft-dismiss-link {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.mdc-detected-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(201, 168, 124, 0.05);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.mdc-detected-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.mdc-detected-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.mdc-detected-chip {
+  min-height: 32px;
+  padding: 0.2rem 0.65rem;
+  border-radius: 60px;
+  border: 1px solid rgba(201, 168, 124, 0.45);
+  background: rgba(201, 168, 124, 0.12);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .mobile-status {

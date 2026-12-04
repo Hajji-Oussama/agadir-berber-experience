@@ -10,8 +10,10 @@
     @keydown.space.prevent="emit('select')"
   >
     <div class="media-thumb">
-      <img :src="item.url" :alt="item.filename" loading="lazy" />
-      <span class="media-source">{{ item.isLocal ? 'محلي / Local' : 'Cloudinary' }}</span>
+      <img :src="displayUrl" :alt="item.filename" loading="lazy" @error="onImgError" />
+      <span class="media-source" :class="{ 'media-source--pending': item.pendingRebuild }">
+        {{ sourceBadge }}
+      </span>
       <span v-if="isSelected && selectionIndex != null" class="media-order">
         {{ selectionIndex }}
       </span>
@@ -35,7 +37,11 @@
 export interface MediaItem {
   filename: string
   url: string
+  previewUrl?: string
+  pendingRebuild?: boolean
   isLocal?: boolean
+  storage?: 'github' | 'local' | 'cloudinary'
+  destination?: string
 }
 
 const props = withDefaults(
@@ -58,7 +64,25 @@ const emit = defineEmits<{
 }>()
 
 const copied = ref(false)
+const previewFailed = ref(false)
 let copiedTimer: ReturnType<typeof setTimeout> | null = null
+
+const displayUrl = computed(() =>
+  !previewFailed.value && props.item.previewUrl ? props.item.previewUrl : props.item.url
+)
+
+const sourceBadge = computed(() => {
+  if (props.item.storage === 'github') {
+    return props.item.pendingRebuild ? 'GitHub · ~60s rebuild' : 'GitHub WebP'
+  }
+  return props.item.isLocal ? 'محلي / Local' : 'Cloudinary'
+})
+
+function onImgError(): void {
+  if (props.item.previewUrl && !previewFailed.value) {
+    previewFailed.value = true
+  }
+}
 
 async function onCopy(): Promise<void> {
   try {
@@ -125,6 +149,12 @@ onBeforeUnmount(() => {
   background: rgba(0, 0, 0, 0.65);
   color: var(--text-primary);
   font-size: 0.68rem;
+}
+
+.media-source--pending {
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  background: rgba(60, 42, 5, 0.9);
+  color: #fde68a;
 }
 
 .media-order {

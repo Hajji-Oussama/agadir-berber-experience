@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import siteConfig from '~/data/siteConfig.json'
 import { BLOG_CATEGORIES, BLOG_PAGE_SIZE } from '~/data/blogConfig'
+import { generateBreadcrumbSchema } from '~/composables/useJsonLd'
 import { runSafeAsync, useOnlineStatus } from '~/composables/useSafeAsync'
 import type { FilterCategoryOption } from '~/components/ui/FilterBar.vue'
 
@@ -167,6 +168,27 @@ useSeoMeta({
   ogDescription: () => blogSeo.value.description,
   ogType: 'website',
   ogUrl: () => blogCanonicalUrl.value,
+  twitterCard: 'summary_large_image',
+})
+
+const blogBreadcrumbSchema = computed(() =>
+  generateBreadcrumbSchema([
+    { name: locale.value === 'ar' ? 'الرئيسية' : locale.value === 'fr' ? 'Accueil' : 'Home', url: `/${locale.value}` },
+    { name: locale.value === 'ar' ? 'المدونة' : locale.value === 'fr' ? 'Blog' : 'Blog', url: `/${locale.value}/blog` },
+  ])
+)
+
+useHead(() => {
+  if (!blogBreadcrumbSchema.value) return {}
+  return {
+    script: [
+      {
+        key: 'blog-breadcrumb-schema',
+        type: 'application/ld+json',
+        children: JSON.stringify(blogBreadcrumbSchema.value),
+      },
+    ],
+  }
 })
 </script>
 

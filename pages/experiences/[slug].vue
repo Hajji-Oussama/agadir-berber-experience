@@ -9,6 +9,7 @@ import ContentImageGallery from '~/components/content/ImageGallery.vue'
 import ContentInfoAlert from '~/components/content/InfoAlert.vue'
 import ContentMapEmbed from '~/components/content/MapEmbed.vue'
 import ContentPrice from '~/components/content/Price.vue'
+import ContentQuickAnswer from '~/components/content/QuickAnswer.vue'
 import ContentProseTd from '~/components/content/ProseTd.vue'
 import ContentProseP from '~/components/content/ProseP.vue'
 import ContentProseLi from '~/components/content/ProseLi.vue'
@@ -21,7 +22,9 @@ import siteConfig from '~/data/siteConfig.json'
 import { runSafeAsync } from '~/composables/useSafeAsync'
 import {
   generateExperienceSchema,
+  generateBreadcrumbSchema,
   extractFaqItems,
+  normalizeFrontmatterFaqs,
   generateFaqPageSchema,
   type ContentBody,
 } from '~/composables/useJsonLd'
@@ -40,6 +43,7 @@ const mdcComponents = {
   'info-alert': ContentInfoAlert,
   'map-embed': ContentMapEmbed,
   price: ContentPrice,
+  'quick-answer': ContentQuickAnswer,
   td: ContentProseTd,
   p: ContentProseP,
   li: ContentProseLi,
@@ -85,6 +89,7 @@ useSeoMeta({
   ogTitle: () => experience.value?.title ?? 'Experience',
   ogDescription: () => experience.value?.description ?? '',
   ogImage: () => experience.value?.image ?? '',
+  twitterCard: 'summary_large_image',
 })
 
 // Dynamic TouristTrip + Product schema (SSR-safe, reactive, non-destructive)
@@ -118,24 +123,42 @@ const experienceSchema = computed(() => {
   })
 })
 
-// Auto-generated FAQPage schema whenever the markdown contains an FAQ section
+// Auto-generated FAQPage schema whenever markdown body OR frontmatter contains FAQs
 const experienceFaqSchema = computed(() => {
   const body = experience.value?.body as ContentBody | null | undefined
-  return generateFaqPageSchema(extractFaqItems(body))
+  const fmFaqs = normalizeFrontmatterFaqs((experience.value as { faqs?: unknown } | null)?.faqs)
+  return generateFaqPageSchema([...fmFaqs, ...extractFaqItems(body)])
 })
 
+const experienceBreadcrumbSchema = computed(() =>
+  generateBreadcrumbSchema([
+    { name: locale.value === 'ar' ? 'الرئيسية' : locale.value === 'fr' ? 'Accueil' : 'Home', url: `/${locale.value}` },
+    { name: locale.value === 'ar' ? 'التجارب' : locale.value === 'fr' ? 'Expériences' : 'Experiences', url: `/${locale.value}/services` },
+    ...(experience.value?.title ? [{ name: String(experience.value.title), url: `/${locale.value}/experiences/${slug.value}` }] : []),
+  ])
+)
+
 useHead(() => {
-  const scripts: { type: 'application/ld+json'; children: string }[] = []
+  const scripts: { key?: string; type: 'application/ld+json'; children: string }[] = []
   if (experienceSchema.value != null) {
     scripts.push({
+      key: 'experience-schema',
       type: 'application/ld+json',
       children: JSON.stringify(experienceSchema.value),
     })
   }
   if (experienceFaqSchema.value != null) {
     scripts.push({
+      key: 'experience-faq-schema',
       type: 'application/ld+json',
       children: JSON.stringify(experienceFaqSchema.value),
+    })
+  }
+  if (experienceBreadcrumbSchema.value != null) {
+    scripts.push({
+      key: 'experience-breadcrumb-schema',
+      type: 'application/ld+json',
+      children: JSON.stringify(experienceBreadcrumbSchema.value),
     })
   }
   return { script: scripts }
