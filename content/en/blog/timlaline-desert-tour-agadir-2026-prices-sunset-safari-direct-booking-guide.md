@@ -8,7 +8,7 @@ date: "2026-12-10"
 sitemap:
   loc: "/en/blog/timlaline-desert-tour-agadir-2026-prices-sunset-safari-direct-booking-guide"
 ---
-:trust-badges
+[Title](url):trust-badges
 
 Looking for the Timlaline Desert Tour Agadir prices in 2026? A 2-hour Agadir Desert Safari at the iconic Timlaline coastal dunes costs 600 MAD per person with free round-trip hotel pickup in Agadir, or 700 MAD all-inclusive with a traditional Moroccan dinner and pickup from Taghazout or Tamraght. Traveling in a group of 4 or more? Your all-inclusive price drops to just 650 MAD per person.
 
