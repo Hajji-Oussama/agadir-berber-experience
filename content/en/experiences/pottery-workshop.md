@@ -8,6 +8,8 @@ category: "cultural"
 sitemap:
   loc: "/en/experiences/pottery-workshop"
 ---
+![whats-app-image-2026-12-10-at-16-51-21.webp](/images/experiences/whats-app-image-2026-12-10-at-16-51-21.webp)
+
 ```markdown
 :trust-badges
 
