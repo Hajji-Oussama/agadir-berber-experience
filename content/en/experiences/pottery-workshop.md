@@ -1,7 +1,7 @@
 ---
 title: "Pottery Workshop"
 description: "Shape your own Moroccan masterpiece with skilled artisans at Kasbat Souss — clay, centuries-old techniques, mint tea and a BBQ."
-image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png"
+image: "/images/experiences/whats-app-image-2026-10-30-at-4-10-04-am-1.webp"
 price: "250"
 duration: "2 hours"
 category: "cultural"
