@@ -1,14 +1,17 @@
 import type { H3Event } from 'h3'
 import { createLogger } from '../../../utils/logger'
+import { syncExperienceBodyPrices } from '../../../utils/priceSync'
 import { parseArticleFile, serializeArticleFile } from './fileOps'
 import {
+  ALLOWED_LOCALES,
   contentDirFor,
   normalizeContentType,
   repoRelativeContentPath,
   type AdminContentType,
+  type AdminLocale,
 } from './pathGuard'
 import { validateArticlePayload } from './validator'
-import type { CommitFileChange } from './storage/types'
+import type { AdminStorageAdapter, CommitFileChange } from './storage/types'
 
 const log = createLogger('admin/endpoints')
 
@@ -20,6 +23,10 @@ const BLOG_KEY_ORDER = [
   'image',
   'author',
   'date',
+  'focusKeyword',
+  'quickAnswer',
+  'noindex',
+  'faqs',
   'sitemap',
 ] as const
 
@@ -34,6 +41,10 @@ const EXPERIENCE_KEY_ORDER = [
   'vehicle',
   'seats',
   'gallery',
+  'focusKeyword',
+  'quickAnswer',
+  'noindex',
+  'faqs',
   'sitemap',
 ] as const
 
@@ -130,6 +141,105 @@ export function prepareValidatedArticleWrite(input: {
       },
     },
   }
+}
+
+const SHARED_SYNC_KEYS = [
+  'image',
+  'gallery',
+  'price',
+  'category',
+  'featured',
+  'date',
+  'noindex',
+] as const
+
+export async function buildSharedSiblingChanges(
+  storage: AdminStorageAdapter,
+  input: {
+    sourceLocale: string
+    slug: string
+    contentType: AdminContentType
+    sourceMetadata: Record<string, unknown>
+  }
+): Promise<{
+  changes: CommitFileChange[]
+  syncedLocales: AdminLocale[]
+  warnings: string[]
+}> {
+  const changes: CommitFileChange[] = []
+  const syncedLocales: AdminLocale[] = []
+  const warnings: string[] = []
+
+  const siblingLocales = ALLOWED_LOCALES.filter((l) => l !== input.sourceLocale)
+  const loaded = await Promise.all(
+    siblingLocales.map(async (loc) => {
+      const p = repoRelativeContentPath(loc, input.slug, input.contentType)
+      const file = await storage.readFile(p)
+      return file ? { locale: loc, file } : null
+    })
+  )
+
+  for (const item of loaded) {
+    if (!item) continue
+    try {
+      const parsed = parseArticleFile(item.file.content)
+      const nextMeta: Record<string, unknown> = { ...parsed.metadata }
+      let changed = false
+
+      for (const key of SHARED_SYNC_KEYS) {
+        const srcVal = input.sourceMetadata[key]
+        if (srcVal === undefined || srcVal === '' || (Array.isArray(srcVal) && srcVal.length === 0)) {
+          if (key in nextMeta) {
+            delete nextMeta[key]
+            changed = true
+          }
+          continue
+        }
+        if (JSON.stringify(nextMeta[key]) !== JSON.stringify(srcVal)) {
+          nextMeta[key] = Array.isArray(srcVal) ? [...srcVal] : srcVal
+          changed = true
+        }
+      }
+
+      let nextBody = parsed.body
+      if (input.contentType === 'experience') {
+        const oldRaw = Number(parsed.metadata.price)
+        const nextRaw = Number(input.sourceMetadata.price)
+        if (Number.isFinite(nextRaw) && nextRaw > 0) {
+          const oldPrice = Number.isFinite(oldRaw) && oldRaw > 0 ? Math.round(oldRaw) : null
+          const priceSynced = syncExperienceBodyPrices(parsed.body, oldPrice, Math.round(nextRaw))
+          if (priceSynced.changed) {
+            nextBody = priceSynced.body
+            changed = true
+          }
+        }
+      }
+
+      if (!changed) continue
+
+      const prepared = prepareValidatedArticleWrite({
+        locale: item.locale,
+        slug: input.slug,
+        type: input.contentType,
+        metadata: nextMeta,
+        rawContent: nextBody,
+        baseSha: item.file.sha,
+      })
+      if (prepared.ok) {
+        changes.push(prepared.data.change)
+        syncedLocales.push(item.locale)
+        warnings.push(...prepared.data.warnings)
+      }
+    } catch (err) {
+      log.warn('buildSharedSiblingChanges', 'Skipped malformed sibling locale', {
+        locale: item.locale,
+        slug: input.slug,
+        error: err instanceof Error ? err.message : String(err),
+      })
+    }
+  }
+
+  return { changes, syncedLocales, warnings }
 }
 
 export async function mapWithConcurrency<T, R>(

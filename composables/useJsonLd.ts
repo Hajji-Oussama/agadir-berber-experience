@@ -1,3 +1,4 @@
+import seoConfig from '~/data/seoConfig.json'
 import siteConfig from '~/data/siteConfig.json'
 
 export interface ExperienceJsonLdInput {
@@ -43,7 +44,8 @@ const ORG_ID = `${SITE_URL}/#organization`
 const LOGO_URL =
   'https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto/v1782908638/Design_sans_titre_1_1_b82llb.png'
 
-const ORG_NAME = 'Agadir Berber Experience'
+const ORG_NAME =
+  (siteConfig as { brandName?: string }).brandName?.trim() || 'Agadir Berber Experience'
 
 // High-authority entity types: LocalBusiness + TouristAttraction carry the
 // geo/rating signals AI search engines (2026 AEO/GEO) weight most heavily.
@@ -58,19 +60,38 @@ const ORG_TYPES = [
 
 function sameAsLinks(): string[] {
   const social = (siteConfig as {
-    social?: { instagram?: string; facebook?: string }
+    social?: {
+      instagram?: string
+      facebook?: string
+      youtube?: string
+      tiktok?: string
+      tripadvisor?: string
+    }
     map?: { url?: string }
   }).social
   const mapUrl = (siteConfig as { map?: { url?: string } }).map?.url
-  return [social?.instagram, social?.facebook, mapUrl].filter(
-    (v): v is string => typeof v === 'string' && v.length > 0
-  )
+  return [
+    social?.instagram,
+    social?.facebook,
+    social?.youtube,
+    social?.tiktok,
+    social?.tripadvisor,
+    mapUrl,
+  ].filter((v): v is string => typeof v === 'string' && v.length > 0)
 }
 
 export function generateOrganizationSchema(): Record<string, unknown> {
   const rawTelephone: string =
+    (siteConfig as { phone?: string; whatsapp?: { number?: string } }).phone ??
     (siteConfig as { whatsapp?: { number?: string } }).whatsapp?.number ??
     '+212615884469'
+  const rawAddress = (siteConfig as { address?: string }).address?.trim()
+  const rawAreas = (siteConfig as { pickupAreas?: string[] }).pickupAreas
+  const areaServed =
+    Array.isArray(rawAreas) && rawAreas.length > 0
+      ? [...rawAreas, 'Souss-Massa', 'Morocco']
+      : ['Agadir', 'Taghazout', 'Souss-Massa', 'Morocco']
+  const geoCfg = (seoConfig as { geo?: { latitude?: number; longitude?: number } }).geo
   return {
     '@context': 'https://schema.org',
     '@type': ORG_TYPES,
@@ -78,25 +99,26 @@ export function generateOrganizationSchema(): Record<string, unknown> {
     name: ORG_NAME,
     url: SITE_URL,
     logo: LOGO_URL,
-    image: LOGO_URL,
+    image: (seoConfig as { defaultOgImage?: string }).defaultOgImage || LOGO_URL,
     telephone: formatDisplayPhone(rawTelephone),
     email:
       (siteConfig as { email?: { primary?: string } }).email?.primary ??
       'info@agadirberbereexperience.com',
-    priceRange: '250 MAD - 600 MAD',
+    priceRange: (seoConfig as { priceRange?: string }).priceRange || '250 MAD - 600 MAD',
+    openingHours: (seoConfig as { openingHours?: string }).openingHours || 'Mo-Su 08:00-20:00',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Kasbat Souss, Bensergaw',
+      streetAddress: rawAddress || 'Kasbat Souss, Bensergaw',
       addressLocality: 'Agadir',
       postalCode: '80000',
       addressCountry: 'MA',
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 30.3878232,
-      longitude: -9.5687388,
+      latitude: Number(geoCfg?.latitude ?? 30.3878232),
+      longitude: Number(geoCfg?.longitude ?? -9.5687388),
     },
-    areaServed: ['Agadir', 'Taghazout', 'Souss-Massa', 'Morocco'],
+    areaServed,
     knowsLanguage: ['en', 'fr', 'ar'],
     aggregateRating: {
       '@type': 'AggregateRating',

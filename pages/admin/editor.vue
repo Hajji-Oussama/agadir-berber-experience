@@ -11,12 +11,14 @@
       :active-locale="activeLocale"
       :active-slug="activeSlug"
       :content-type="activeType"
+      :locale-availability="localeAvailability"
       :dirty="saveStatus === 'dirty'"
       :view-mode="viewMode"
       :save-status="saveStatus"
       :error-message="errorMessage"
       :reading-time="readingTime"
       @select="onSelectArticle"
+      @switch-locale="onSwitchOrCreateLocale"
       @change-mode="setViewMode"
       @save="saveCurrentArticle"
       @publish="isPublishModalOpen = true"
@@ -207,6 +209,7 @@
       :article-title="String(currentArticle?.metadata?.title ?? '')"
       :metadata="currentArticle?.metadata ?? {}"
       :raw-content="currentArticle?.rawContent ?? ''"
+      :sync-shared-locales="syncSharedLocales"
       @close="isPublishModalOpen = false"
       @published="onPublished"
     />
@@ -285,6 +288,7 @@ const {
   saveStatus,
   errorMessage,
   saveWarnings,
+  syncSharedLocales,
   fetchArticles,
   loadArticle,
   saveCurrentArticle,
@@ -484,6 +488,46 @@ provide('cms-studio', studio)
 
 function setViewMode(mode: ViewMode): void {
   viewMode.value = mode
+}
+
+const localeAvailability = computed<Partial<Record<StudioLocale, boolean>>>(() => {
+  const slug = activeSlug.value
+  if (!slug) return {}
+  return {
+    en: articles.value.some((a) => a.slug === slug && a.locale === 'en'),
+    fr: articles.value.some((a) => a.slug === slug && a.locale === 'fr'),
+    ar: articles.value.some((a) => a.slug === slug && a.locale === 'ar'),
+  }
+})
+
+function onSwitchOrCreateLocale(targetLocale: StudioLocale): void {
+  if (!activeSlug.value || targetLocale === activeLocale.value) return
+  if (
+    saveStatus.value === 'dirty' &&
+    typeof window !== 'undefined' &&
+    !window.confirm('You have unsaved edits. Switch locale anyway? / لديك تعديلات غير محفوظة.')
+  ) {
+    return
+  }
+  const exists = Boolean(localeAvailability.value[targetLocale])
+  if (exists) {
+    onSelectArticle(targetLocale, activeSlug.value)
+    return
+  }
+  if (activeType.value === 'experience') return
+  const meta = currentArticle.value?.metadata ?? {}
+  const fallbackTitle = String(meta.title ?? activeSlug.value).trim() || activeSlug.value
+  const slug = activeSlug.value
+  void createNewDraft(targetLocale, fallbackTitle, slug, 'blog', meta).then(() => {
+    articles.value.unshift({
+      slug,
+      locale: targetLocale,
+      title: fallbackTitle,
+      date: String(meta.date ?? new Date().toISOString().slice(0, 10)),
+      image: String(meta.image ?? '/images/blog/default.webp'),
+    })
+    flushNow(currentArticle.value?.rawContent ?? '')
+  })
 }
 
 function onSelectArticle(locale: StudioLocale, slug: string): void {
@@ -728,17 +772,26 @@ onBeforeUnmount(() => {
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
+  max-height: 100dvh;
   background: var(--bg-gradient);
   color: var(--text-primary);
   overflow: hidden;
 }
 
+.fm-wrapper {
+  flex: 0 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
 .studio-main {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-height: 0;
+  min-width: 0;
   position: relative;
+  overflow: hidden;
 }
 
 .studio-empty {
@@ -943,9 +996,12 @@ onBeforeUnmount(() => {
   }
 
   .studio-shell--mobile-details .fm-wrapper {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
+    min-height: 0;
     overflow-y: auto;
-    padding-bottom: 5rem;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 5.5rem;
   }
 
   .studio-shell--mobile-write .fm-wrapper,
@@ -967,7 +1023,11 @@ onBeforeUnmount(() => {
   .studio-shell--mobile-preview :deep(.pane--right) {
     display: flex !important;
     width: 100% !important;
-    padding-bottom: 4.5rem;
+    min-height: 0;
+  }
+
+  .studio-shell--mobile-preview .preview-live {
+    padding-bottom: 5.5rem;
   }
 
   .mobile-action-bar {
@@ -1030,13 +1090,14 @@ onBeforeUnmount(() => {
 
 .mdc-detected-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.75rem;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(201, 168, 124, 0.05);
-  overflow-x: auto;
-  scrollbar-width: none;
+  max-height: 160px;
+  overflow-y: auto;
   flex-shrink: 0;
 }
 
@@ -1054,8 +1115,8 @@ onBeforeUnmount(() => {
 }
 
 .mdc-detected-chip {
-  min-height: 32px;
-  padding: 0.2rem 0.65rem;
+  min-height: 28px;
+  padding: 0.16rem 0.58rem;
   border-radius: 60px;
   border: 1px solid rgba(201, 168, 124, 0.45);
   background: rgba(201, 168, 124, 0.12);

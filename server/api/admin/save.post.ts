@@ -1,5 +1,6 @@
 import { requireAdminSession } from '../../utils/admin/auth'
 import {
+  buildSharedSiblingChanges,
   prepareValidatedArticleWrite,
   sendAdminError,
 } from '../../utils/admin/endpointHelpers'
@@ -16,6 +17,7 @@ export default defineEventHandler(async (event) => {
       metadata?: unknown
       rawContent?: unknown
       baseSha?: unknown
+      syncSharedLocales?: unknown
     }>(event)
 
     const locale = body?.locale
@@ -59,6 +61,23 @@ export default defineEventHandler(async (event) => {
       }
     )
 
+    const syncedLocales: string[] = []
+    if (body?.syncSharedLocales === true) {
+      const siblingBatch = await buildSharedSiblingChanges(storage, {
+        sourceLocale: locale,
+        slug,
+        contentType: prepared.data.contentType,
+        sourceMetadata: (body?.metadata ?? {}) as Record<string, unknown>,
+      })
+      for (const change of siblingBatch.changes) {
+        await storage.writeDraft(change.path, change.content, {
+          commitMessage: `chore(cms): sync shared fields to ${change.path}`,
+          expectedSha: change.baseSha,
+        })
+      }
+      syncedLocales.push(...siblingBatch.syncedLocales)
+    }
+
     return {
       success: true,
       data: {
@@ -68,6 +87,7 @@ export default defineEventHandler(async (event) => {
         type: prepared.data.contentType,
         savedAt: writeResult.savedAt,
         warnings: prepared.data.warnings,
+        syncedLocales,
       },
     }
   } catch (err) {

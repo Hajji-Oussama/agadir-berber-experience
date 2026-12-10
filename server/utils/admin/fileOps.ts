@@ -9,7 +9,7 @@ export interface ParsedArticle {
 
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/
 
-function parseScalar(raw: string): string {
+function parseScalar(raw: string): string | boolean | number {
   const text = raw.trim()
   if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
     // Single-pass unescape so `\\` collapses before `\"` is interpreted.
@@ -22,6 +22,12 @@ function parseScalar(raw: string): string {
   }
   if (text.length >= 2 && text.startsWith("'") && text.endsWith("'")) {
     return text.slice(1, -1).replace(/''/g, "'")
+  }
+  if (text === 'true') return true
+  if (text === 'false') return false
+  if (/^-?\d+(?:\.\d+)?$/.test(text) && !/^0\d+/.test(text)) {
+    const num = Number(text)
+    if (Number.isFinite(num)) return num
   }
   return text
 }
@@ -68,7 +74,19 @@ export function parseYamlMapping(src: string): Record<string, unknown> {
       if (!Array.isArray(current)) {
         throw new Error(`FRONTMATTER_PARSE_ERROR: list item outside a list (line ${idx + 1}).`)
       }
-      current.push(parseScalar(line.slice(2)))
+      const afterDash = line.slice(2).trim()
+      const dashKeyMatch =
+        !afterDash.startsWith('"') && !afterDash.startsWith("'")
+          ? isMappingKey(afterDash)
+          : null
+      if (dashKeyMatch) {
+        const itemObj: Record<string, unknown> = {}
+        itemObj[dashKeyMatch[1]] = dashKeyMatch[2] !== '' ? parseScalar(dashKeyMatch[2]) : ''
+        current.push(itemObj)
+        stack.push({ indent, container: itemObj })
+      } else {
+        current.push(parseScalar(afterDash))
+      }
       pending = null
       continue
     }
@@ -83,7 +101,11 @@ export function parseYamlMapping(src: string): Record<string, unknown> {
     const key = keyMatch[1]
     const rest = keyMatch[2]
     if (rest !== '') {
-      ;(current as Record<string, unknown>)[key] = parseScalar(rest)
+      if (rest.trim() === '[]') {
+        ;(current as Record<string, unknown>)[key] = []
+      } else {
+        ;(current as Record<string, unknown>)[key] = parseScalar(rest)
+      }
       pending = null
       continue
     }
@@ -106,6 +128,12 @@ export function parseYamlMapping(src: string): Record<string, unknown> {
   return root
 }
 
+function formatYamlScalar(value: unknown): string {
+  if (typeof value === 'boolean') return value ? 'true' : 'false'
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+  return quoteScalar(value == null ? '' : String(value))
+}
+
 function quoteScalar(value: string): string {
   return (
     '"' +
@@ -123,16 +151,34 @@ export function serializeYamlMapping(data: Record<string, unknown>, level = 0): 
   const pad = '  '.repeat(level)
   const out: string[] = []
   for (const [key, value] of Object.entries(data)) {
+    if (value === undefined) continue
     if (value != null && typeof value === 'object' && !Array.isArray(value)) {
       out.push(`${pad}${key}:`)
       out.push(serializeYamlMapping(value as Record<string, unknown>, level + 1))
     } else if (Array.isArray(value)) {
+      if (value.length === 0) {
+        out.push(`${pad}${key}: []`)
+        continue
+      }
       out.push(`${pad}${key}:`)
       for (const item of value) {
-        out.push(`${pad}  - ${quoteScalar(String(item))}`)
+        if (item != null && typeof item === 'object' && !Array.isArray(item)) {
+          const entries = Object.entries(item as Record<string, unknown>).filter(
+            ([, v]) => v !== undefined
+          )
+          if (entries.length === 0) continue
+          const [firstKey, firstVal] = entries[0]
+          out.push(`${pad}  - ${firstKey}: ${formatYamlScalar(firstVal)}`)
+          for (let j = 1; j < entries.length; j++) {
+            const [subKey, subVal] = entries[j]
+            out.push(`${pad}    ${subKey}: ${formatYamlScalar(subVal)}`)
+          }
+        } else {
+          out.push(`${pad}  - ${formatYamlScalar(item)}`)
+        }
       }
     } else {
-      out.push(`${pad}${key}: ${quoteScalar(value == null ? '' : String(value))}`)
+      out.push(`${pad}${key}: ${formatYamlScalar(value)}`)
     }
   }
   return out.join('\n')

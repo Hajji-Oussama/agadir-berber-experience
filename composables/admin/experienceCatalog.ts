@@ -10,6 +10,8 @@ export interface ExperienceLocaleEntry {
   category: string
   vehicle: string
   seats: string
+  galleryCount: number
+  seoReady: boolean
 }
 
 export interface ExperienceCatalogItem {
@@ -23,6 +25,8 @@ export interface ExperienceCatalogItem {
   category: string
   vehicle: string
   seats: string
+  galleryCount: number
+  seoReadyCount: number
   availability: StudioLocale[]
   locales: Record<StudioLocale, ExperienceLocaleEntry>
 }

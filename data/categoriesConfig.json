@@ -1,0 +1,92 @@
+{
+  "blog": [
+    {
+      "slug": "guides",
+      "labels": {
+        "en": "Guides",
+        "fr": "Guides",
+        "ar": "أدلة السفر"
+      }
+    },
+    {
+      "slug": "travel-tips",
+      "labels": {
+        "en": "Travel Tips",
+        "fr": "Conseils Voyage",
+        "ar": "نصائح السياحة"
+      }
+    },
+    {
+      "slug": "food-culture",
+      "labels": {
+        "en": "Food & Culture",
+        "fr": "Cuisine & Culture",
+        "ar": "الطبخ والثقافة"
+      }
+    },
+    {
+      "slug": "desert-adventures",
+      "labels": {
+        "en": "Desert & Adventures",
+        "fr": "Désert & Aventures",
+        "ar": "الصحراء والمغامرات"
+      }
+    }
+  ],
+  "experiences": [
+    {
+      "slug": "desert",
+      "labels": {
+        "en": "Desert & Dunes",
+        "fr": "Désert & Dunes",
+        "ar": "الصحراء والكثبان"
+      },
+      "isMotorized": true
+    },
+    {
+      "slug": "beach",
+      "labels": {
+        "en": "Ocean & Beach",
+        "fr": "Océan & Plage",
+        "ar": "المحيط والشاطئ"
+      },
+      "isMotorized": false
+    },
+    {
+      "slug": "cultural",
+      "labels": {
+        "en": "Food & Crafts",
+        "fr": "Cuisine & Artisanat",
+        "ar": "المطبخ والحرف"
+      },
+      "isMotorized": false
+    },
+    {
+      "slug": "ocean",
+      "labels": {
+        "en": "Ocean & Beach",
+        "fr": "Océan & Plage",
+        "ar": "المحيط والشاطئ"
+      },
+      "isMotorized": false
+    },
+    {
+      "slug": "food-crafts",
+      "labels": {
+        "en": "Food & Crafts",
+        "fr": "Cuisine & Artisanat",
+        "ar": "المطبخ والحرف"
+      },
+      "isMotorized": false
+    },
+    {
+      "slug": "adventure",
+      "labels": {
+        "en": "Desert & Adventures",
+        "fr": "Désert & Aventures",
+        "ar": "المغامرات والإثارة"
+      },
+      "isMotorized": true
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { requireAdminSession } from '../../utils/admin/auth'
 import { validateDataConfigPayload } from '../../utils/admin/configValidator'
 import {
+  buildSharedSiblingChanges,
   prepareValidatedArticleWrite,
   sendAdminError,
 } from '../../utils/admin/endpointHelpers'
@@ -36,8 +37,11 @@ export default defineEventHandler(async (event) => {
       rawContent?: unknown
       baseSha?: unknown
       commitNote?: unknown
+      syncSharedLocales?: unknown
       files?: unknown
     }>(event)
+
+    const storage = getAdminStorage(event)
 
     const commitNote = typeof body?.commitNote === 'string' ? body.commitNote.trim() : ''
     const warnings: string[] = []
@@ -180,10 +184,23 @@ export default defineEventHandler(async (event) => {
       warnings.push(...prepared.data.warnings)
       primaryPath = prepared.data.repoPath
       summaryLabel = `content(cms): publish ${slug} [${locale}/${prepared.data.contentType}]`
+
+      if (body?.syncSharedLocales === true) {
+        const siblingBatch = await buildSharedSiblingChanges(storage, {
+          sourceLocale: locale,
+          slug,
+          contentType: prepared.data.contentType,
+          sourceMetadata: (body?.metadata ?? {}) as Record<string, unknown>,
+        })
+        changes.push(...siblingBatch.changes)
+        warnings.push(...siblingBatch.warnings)
+        if (siblingBatch.syncedLocales.length > 0) {
+          summaryLabel = `content(cms): publish ${slug} [${locale}+${siblingBatch.syncedLocales.join(',')} / ${prepared.data.contentType}]`
+        }
+      }
     }
 
     const commitMessage = commitNote ? `${summaryLabel} - ${commitNote}` : summaryLabel
-    const storage = getAdminStorage(event)
     const result = await storage.publishBatch(changes, commitMessage)
 
     return {

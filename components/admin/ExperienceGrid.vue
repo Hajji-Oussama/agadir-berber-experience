@@ -71,13 +71,20 @@ const emit = defineEmits<{
 <style scoped>
 .exp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1120px) {
+  .exp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639.5px) {
   .exp-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 }
 

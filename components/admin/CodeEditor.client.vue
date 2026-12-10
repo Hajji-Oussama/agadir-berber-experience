@@ -367,6 +367,19 @@ onBeforeUnmount(() => {
   background: rgba(0, 0, 0, 0.25);
 }
 
+.code-editor-container :deep(.cm-scroller) {
+  overflow-y: auto;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767px) {
+  .code-editor-container :deep(.cm-scroller) {
+    padding-bottom: 5rem;
+  }
+}
+
 .clean-badge {
   position: absolute;
   bottom: 1rem;

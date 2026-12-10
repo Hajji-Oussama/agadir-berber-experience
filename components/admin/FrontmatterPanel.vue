@@ -21,6 +21,13 @@
 
     <div v-if="(isExpanded || forceExpanded) && currentArticle" class="fm-body">
       <div class="fm-fields">
+        <label class="fm-sync-banner">
+          <input v-model="studio.syncSharedLocales.value" type="checkbox" />
+          <span>
+            Sync shared fields (<code>image</code>, <code>gallery</code>, <code>price</code>, <code>category</code>, <code>featured</code>, <code>date</code>, <code>noindex</code>) across existing EN / FR / AR locales on Save &amp; Publish
+          </span>
+        </label>
+
         <label class="fm-field">
           <span class="fm-field-label">Title / العنوان</span>
           <input
@@ -155,18 +162,52 @@
             </label>
           </div>
 
-          <div class="fm-row fm-row--3">
-            <label class="fm-field">
-              <span class="fm-field-label">Category</span>
-              <input
+          <div class="fm-row">
+            <div class="fm-field">
+              <div class="fm-label-row">
+                <span class="fm-field-label">Category / التصنيف</span>
+                <button
+                  type="button"
+                  class="fm-inline-action"
+                  @click="toggleNewCatModal('experiences')"
+                >
+                  + New Category
+                </button>
+              </div>
+              <select
                 v-model="currentArticle.metadata.category"
-                type="text"
                 class="fm-input"
                 dir="ltr"
-                placeholder="desert"
-                @input="onFieldChange"
-              />
-            </label>
+                @change="onFieldChange"
+              >
+                <option value="">— Select category —</option>
+                <option v-for="cat in expCategoryOptions" :key="cat.slug" :value="cat.slug">
+                  {{ cat.labels.en }} · {{ cat.labels.ar }}
+                </option>
+                <option
+                  v-if="currentCategoryValue && !expCategoryOptions.some((c) => c.slug === currentCategoryValue)"
+                  :value="currentCategoryValue"
+                >
+                  {{ currentCategoryValue }} (custom)
+                </option>
+              </select>
+            </div>
+            <div class="fm-field">
+              <span class="fm-field-label">Highlight / مميز</span>
+              <button
+                type="button"
+                class="fm-feature-toggle"
+                :class="{ 'fm-feature-toggle--active': isFeatured }"
+                :aria-pressed="isFeatured"
+                @click="toggleFeatured"
+              >
+                <AdminIcon name="star" :size="15" />
+                <span>{{ isFeatured ? 'Featured Experience' : 'Standard Experience' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div v-if="isMotorizedCategory || extraSpecsOpen" class="fm-row">
             <label class="fm-field">
               <span class="fm-field-label">Vehicle</span>
               <input
@@ -190,6 +231,15 @@
               />
             </label>
           </div>
+          <div v-if="!isMotorizedCategory" class="fm-specs-toggle-row">
+            <button
+              type="button"
+              class="fm-inline-action"
+              @click="extraSpecsOpen = !extraSpecsOpen"
+            >
+              {{ extraSpecsOpen ? '▾ Hide Vehicle / Extra Specs' : '▸ Vehicle / Extra Specs (optional)' }}
+            </button>
+          </div>
 
           <div class="fm-field">
             <AdminExperienceGallery :model-value="galleryArray" @update:model-value="setGallery" />
@@ -199,8 +249,17 @@
 
         <template v-if="!isExperience">
           <div class="fm-row">
-            <label class="fm-field">
-              <span class="fm-field-label">Category / التصنيف</span>
+            <div class="fm-field">
+              <div class="fm-label-row">
+                <span class="fm-field-label">Category / التصنيف</span>
+                <button
+                  type="button"
+                  class="fm-inline-action"
+                  @click="toggleNewCatModal('blog')"
+                >
+                  + New Category
+                </button>
+              </div>
               <select
                 v-model="currentArticle.metadata.category"
                 class="fm-input"
@@ -208,11 +267,17 @@
                 @change="onFieldChange"
               >
                 <option value="">— Select category —</option>
-                <option v-for="cat in blogCategoryOptions" :key="cat" :value="cat">
-                  {{ cat }}
+                <option v-for="cat in blogCategoryOptions" :key="cat.slug" :value="cat.slug">
+                  {{ cat.labels.en }} · {{ cat.labels.ar }}
+                </option>
+                <option
+                  v-if="currentCategoryValue && !blogCategoryOptions.some((c) => c.slug === currentCategoryValue)"
+                  :value="currentCategoryValue"
+                >
+                  {{ currentCategoryValue }} (custom)
                 </option>
               </select>
-            </label>
+            </div>
             <div class="fm-field">
               <span class="fm-field-label">Homepage Highlight / مقال مميز</span>
               <button
@@ -274,9 +339,179 @@
           </label>
         </div>
 
+        <!-- Inline + New Category quick creator -->
+        <div v-if="newCatOpen" class="fm-newcat-box" role="region" aria-label="Create new category">
+          <div class="fm-newcat-head">
+            <strong>New {{ newCatSection === 'experiences' ? 'Experience' : 'Blog' }} Category</strong>
+            <button type="button" class="fm-inline-action" @click="newCatOpen = false">Cancel</button>
+          </div>
+          <div class="fm-row">
+            <label class="fm-field">
+              <span class="fm-field-label">English Name</span>
+              <input
+                v-model="newCatForm.en"
+                type="text"
+                class="fm-input"
+                placeholder="Surfing & Water"
+                @input="syncNewCatSlug"
+              />
+            </label>
+            <label class="fm-field">
+              <span class="fm-field-label">Slug (URL ID)</span>
+              <input
+                v-model="newCatForm.slug"
+                type="text"
+                class="fm-input fm-input--slug"
+                dir="ltr"
+                placeholder="surfing-water"
+              />
+            </label>
+          </div>
+          <div class="fm-row">
+            <label class="fm-field">
+              <span class="fm-field-label">French Name</span>
+              <input v-model="newCatForm.fr" type="text" class="fm-input" placeholder="Surf & Océan" />
+            </label>
+            <label class="fm-field">
+              <span class="fm-field-label">Arabic Name</span>
+              <input v-model="newCatForm.ar" type="text" class="fm-input" dir="rtl" placeholder="الركمجة والرياضات البحرية" />
+            </label>
+          </div>
+          <label v-if="newCatSection === 'experiences'" class="fm-check-row">
+            <input v-model="newCatForm.isMotorized" type="checkbox" />
+            <span>Motorized category (shows Vehicle &amp; Seats fields)</span>
+          </label>
+          <p v-if="newCatError" class="fm-warning" role="alert">{{ newCatError }}</p>
+          <div class="fm-newcat-actions">
+            <button
+              type="button"
+              class="fm-pick"
+              :disabled="newCatSaving"
+              @click="saveNewCategory"
+            >
+              {{ newCatSaving ? 'Saving…' : 'Save Category & Select' }}
+            </button>
+          </div>
+        </div>
+
         <div class="fm-field">
           <span class="fm-field-label">Canonical URL / sitemap.loc (auto)</span>
           <input :value="canonicalLoc" type="text" class="fm-input fm-input--locked" dir="ltr" readonly />
+        </div>
+
+        <!-- Collapsible Per-Article SEO, AEO & AI Search Panel -->
+        <div class="fm-seo-box">
+          <button
+            type="button"
+            class="fm-seo-toggle"
+            :aria-expanded="seoSectionOpen"
+            @click="seoSectionOpen = !seoSectionOpen"
+          >
+            <span>SEO, AEO &amp; AI Search (Focus Keyword, Quick Answer, FAQs, Visibility)</span>
+            <span class="fm-toggle-chevron" :class="{ 'fm-toggle-chevron--open': seoSectionOpen }">▼</span>
+          </button>
+
+          <div v-if="seoSectionOpen" class="fm-seo-body">
+            <div class="fm-row">
+              <label class="fm-field">
+                <span class="fm-field-label">Focus Keyword</span>
+                <input
+                  v-model="currentArticle.metadata.focusKeyword"
+                  type="text"
+                  class="fm-input"
+                  dir="auto"
+                  placeholder="quad biking agadir"
+                  @input="onFieldChange"
+                />
+                <div v-if="focusKeywordText" class="fm-kw-pills">
+                  <span class="fm-kw-pill" :class="{ 'fm-kw-pill--ok': kwInTitle }">
+                    {{ kwInTitle ? '✓' : '—' }} Title
+                  </span>
+                  <span class="fm-kw-pill" :class="{ 'fm-kw-pill--ok': kwInDesc }">
+                    {{ kwInDesc ? '✓' : '—' }} Desc
+                  </span>
+                  <span class="fm-kw-pill" :class="{ 'fm-kw-pill--ok': kwInBody }">
+                    {{ kwInBody ? '✓' : '—' }} Body
+                  </span>
+                </div>
+              </label>
+
+              <div class="fm-field">
+                <span class="fm-field-label">Search Visibility (Robots &amp; Sitemap)</span>
+                <button
+                  type="button"
+                  class="fm-feature-toggle"
+                  :class="{ 'fm-noindex-active': isNoindex }"
+                  :aria-pressed="isNoindex"
+                  @click="toggleNoindex"
+                >
+                  <AdminIcon :name="isNoindex ? 'alert' : 'check'" :size="15" />
+                  <span>{{ isNoindex ? 'Hidden Draft (noindex)' : 'Publicly Indexed' }}</span>
+                </button>
+                <span class="fm-hint">
+                  {{ isNoindex ? 'Adds noindex meta tag & excludes from sitemap.' : 'Visible to Google & AI search crawlers.' }}
+                </span>
+              </div>
+            </div>
+
+            <label class="fm-field">
+              <div class="fm-label-row">
+                <span class="fm-field-label">AI Quick Answer (40–60 words recommended)</span>
+                <span class="fm-hint" :class="{ 'fm-kw-word-ok': quickAnswerWordCount >= 40 && quickAnswerWordCount <= 60 }">
+                  {{ quickAnswerWordCount }} words · {{ quickAnswerText.length }} chars
+                </span>
+              </div>
+              <textarea
+                v-model="currentArticle.metadata.quickAnswer"
+                rows="3"
+                class="fm-input fm-textarea"
+                dir="auto"
+                placeholder="Direct concise summary answering the traveler's core question..."
+                @input="onFieldChange"
+              ></textarea>
+            </label>
+
+            <div class="fm-field">
+              <div class="fm-label-row">
+                <span class="fm-field-label">FAQ Builder (JSON-LD FAQPage)</span>
+                <button type="button" class="fm-inline-action" @click="addFaqRow">
+                  + Add FAQ
+                </button>
+              </div>
+              <p v-if="faqRows.length === 0" class="fm-hint">
+                No frontmatter FAQs yet. Add Q&amp;A items for rich FAQ schema alongside markdown FAQs.
+              </p>
+              <div v-for="(faq, idx) in faqRows" :key="idx" class="fm-faq-card">
+                <div class="fm-faq-head">
+                  <span class="fm-hint">FAQ #{{ idx + 1 }}</span>
+                  <button
+                    type="button"
+                    class="fm-faq-remove"
+                    aria-label="Remove FAQ item"
+                    @click="removeFaqRow(idx)"
+                  >
+                    ✕ Remove
+                  </button>
+                </div>
+                <input
+                  :value="faq.q"
+                  type="text"
+                  class="fm-input"
+                  dir="auto"
+                  placeholder="Question (e.g. Is hotel pickup included?)"
+                  @input="updateFaqField(idx, 'q', ($event.target as HTMLInputElement).value)"
+                />
+                <textarea
+                  :value="faq.a"
+                  rows="2"
+                  class="fm-input fm-textarea"
+                  dir="auto"
+                  placeholder="Direct answer..."
+                  @input="updateFaqField(idx, 'a', ($event.target as HTMLTextAreaElement).value)"
+                ></textarea>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -295,7 +530,6 @@
 
 <script setup lang="ts">
 import type { useStudio } from '~/composables/admin/useStudio'
-import { BLOG_CATEGORIES } from '~/data/blogConfig'
 
 type Studio = ReturnType<typeof useStudio>
 
@@ -317,12 +551,205 @@ const emit = defineEmits<{
   (e: 'open-media', mode: 'featured' | 'content'): void
 }>()
 
-const blogCategoryOptions = computed(() => BLOG_CATEGORIES.filter((c) => c !== 'all'))
+const {
+  categoriesConfig,
+  setCategoriesConfig,
+  getBlogCategories,
+  getExperienceCategories,
+  isCategoryMotorized,
+} = useCategories()
+
+const blogCategoryOptions = computed(() => getBlogCategories())
+const expCategoryOptions = computed(() => getExperienceCategories())
 const currentArticle = computed(() => studio.currentArticle.value)
 const activeLocale = computed(() => studio.activeLocale.value)
 const activeType = computed(() => studio.activeType.value ?? 'blog')
 const isExperience = computed(() => activeType.value === 'experience')
 const savedSlug = computed(() => studio.activeSlug.value)
+const currentCategoryValue = computed(() => String(currentArticle.value?.metadata?.category ?? ''))
+const isMotorizedCategory = computed(() => isCategoryMotorized(currentCategoryValue.value))
+const extraSpecsOpen = ref(false)
+const seoSectionOpen = ref(false)
+
+// ---- Inline + New Category modal ----
+const newCatOpen = ref(false)
+const newCatSection = ref<'blog' | 'experiences'>('blog')
+const newCatSaving = ref(false)
+const newCatError = ref<string | null>(null)
+const newCatForm = reactive({
+  slug: '',
+  en: '',
+  fr: '',
+  ar: '',
+  isMotorized: false,
+})
+
+function toggleNewCatModal(targetSection: 'blog' | 'experiences'): void {
+  if (newCatOpen.value && newCatSection.value === targetSection) {
+    newCatOpen.value = false
+    return
+  }
+  newCatSection.value = targetSection
+  newCatError.value = null
+  newCatForm.slug = ''
+  newCatForm.en = ''
+  newCatForm.fr = ''
+  newCatForm.ar = ''
+  newCatForm.isMotorized = false
+  newCatOpen.value = true
+}
+
+function syncNewCatSlug(): void {
+  const auto = slugify(newCatForm.en)
+  if (auto) newCatForm.slug = auto
+}
+
+async function saveNewCategory(): Promise<void> {
+  newCatError.value = null
+  const slug = slugify(newCatForm.slug || newCatForm.en)
+  const en = newCatForm.en.trim()
+  const fr = newCatForm.fr.trim() || en
+  const ar = newCatForm.ar.trim() || en
+  if (!slug || !en) {
+    newCatError.value = 'Enter an English name and valid kebab-case slug.'
+    return
+  }
+  newCatSaving.value = true
+  try {
+    const currentSettings = await $fetch<{
+      success: boolean
+      data?: { mode?: string; categoriesConfig?: typeof categoriesConfig.value; shas?: { categoriesConfig?: string } }
+    }>('/api/admin/settings')
+    const baseCfg = currentSettings?.data?.categoriesConfig ?? categoriesConfig.value
+    const nextCfg = {
+      blog: [...(baseCfg.blog ?? [])],
+      experiences: [...(baseCfg.experiences ?? [])],
+    }
+    const targetList = newCatSection.value === 'experiences' ? nextCfg.experiences : nextCfg.blog
+    if (targetList.some((c) => c.slug === slug)) {
+      newCatError.value = `Category "${slug}" already exists.`
+      return
+    }
+    if (newCatSection.value === 'experiences') {
+      nextCfg.experiences.push({
+        slug,
+        labels: { en, fr, ar },
+        isMotorized: newCatForm.isMotorized,
+      })
+    } else {
+      nextCfg.blog.push({
+        slug,
+        labels: { en, fr, ar },
+      })
+    }
+    const isGitHub = currentSettings?.data?.mode === 'github'
+    await $fetch('/api/admin/settings', {
+      method: 'POST',
+      body: {
+        categoriesConfig: nextCfg,
+        shas: { categoriesConfig: currentSettings?.data?.shas?.categoriesConfig },
+        publishNow: isGitHub,
+        commitNote: `Add ${newCatSection.value} category ${slug}`,
+      },
+    })
+    setCategoriesConfig(nextCfg)
+    if (currentArticle.value?.metadata) {
+      currentArticle.value.metadata.category = slug
+      scheduleDirty()
+    }
+    newCatOpen.value = false
+  } catch (err: unknown) {
+    const wrapped = err as { data?: { error?: { message?: string } }; message?: string }
+    newCatError.value =
+      wrapped?.data?.error?.message || wrapped?.message || 'Failed to save category.'
+  } finally {
+    newCatSaving.value = false
+  }
+}
+
+// ---- Per-Article SEO / AEO / FAQ state ----
+const focusKeywordText = computed(() =>
+  String(currentArticle.value?.metadata?.focusKeyword ?? '').trim()
+)
+const quickAnswerText = computed(() =>
+  String(currentArticle.value?.metadata?.quickAnswer ?? '').trim()
+)
+const quickAnswerWordCount = computed(() =>
+  quickAnswerText.value === '' ? 0 : quickAnswerText.value.split(/\s+/).filter(Boolean).length
+)
+const kwLower = computed(() => focusKeywordText.value.toLowerCase())
+const kwInTitle = computed(
+  () => kwLower.value !== '' && titleValue.value.toLowerCase().includes(kwLower.value)
+)
+const kwInDesc = computed(
+  () => kwLower.value !== '' && descriptionValue.value.toLowerCase().includes(kwLower.value)
+)
+const kwInBody = computed(
+  () =>
+    kwLower.value !== '' &&
+    String(currentArticle.value?.rawContent ?? '').toLowerCase().includes(kwLower.value)
+)
+const isNoindex = computed(
+  () =>
+    currentArticle.value?.metadata?.noindex === true ||
+    currentArticle.value?.metadata?.noindex === 'true'
+)
+
+function toggleNoindex(): void {
+  const meta = currentArticle.value?.metadata as Record<string, unknown> | undefined
+  if (!meta) return
+  if (isNoindex.value) {
+    delete meta.noindex
+  } else {
+    meta.noindex = true
+  }
+  scheduleDirty()
+}
+
+interface FrontmatterFaqRow {
+  q: string
+  a: string
+}
+
+const faqRows = computed<FrontmatterFaqRow[]>(() => {
+  const raw = currentArticle.value?.metadata?.faqs
+  if (!Array.isArray(raw)) return []
+  return raw.map((item) => {
+    const obj = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>
+    return {
+      q: String(obj.q ?? ''),
+      a: String(obj.a ?? ''),
+    }
+  })
+})
+
+function addFaqRow(): void {
+  const meta = currentArticle.value?.metadata as Record<string, unknown> | undefined
+  if (!meta) return
+  const next = [...faqRows.value, { q: '', a: '' }]
+  meta.faqs = next
+  scheduleDirty()
+}
+
+function updateFaqField(idx: number, field: 'q' | 'a', value: string): void {
+  const meta = currentArticle.value?.metadata as Record<string, unknown> | undefined
+  if (!meta) return
+  const next = faqRows.value.map((row, i) => (i === idx ? { ...row, [field]: value } : row))
+  meta.faqs = next
+  scheduleDirty()
+}
+
+function removeFaqRow(idx: number): void {
+  const meta = currentArticle.value?.metadata as Record<string, unknown> | undefined
+  if (!meta) return
+  const next = faqRows.value.filter((_, i) => i !== idx)
+  if (next.length === 0) {
+    delete meta.faqs
+  } else {
+    meta.faqs = next
+  }
+  scheduleDirty()
+}
 
 const isFeatured = computed(
   () => currentArticle.value?.metadata?.featured === true || currentArticle.value?.metadata?.featured === 'true'
@@ -433,6 +860,7 @@ const imageValid = computed(
   () =>
     imageValue.value.startsWith('/images/blog/') ||
     imageValue.value.startsWith('/images/experiences/') ||
+    imageValue.value.startsWith('/images/shop/') ||
     imageValue.value.startsWith('https://res.cloudinary.com/')
 )
 
@@ -574,6 +1002,20 @@ watch(
   { immediate: true }
 )
 
+onMounted(async () => {
+  try {
+    const res = await $fetch<{
+      success: boolean
+      data?: { categoriesConfig?: typeof categoriesConfig.value }
+    }>('/api/admin/settings')
+    if (res?.success && res.data?.categoriesConfig) {
+      setCategoriesConfig(res.data.categoriesConfig)
+    }
+  } catch {
+    // Non-blocking: falls back to bundled categoriesConfig.json
+  }
+})
+
 onBeforeUnmount(() => {
   if (dirtyTimer) clearTimeout(dirtyTimer)
   if (probeTimer) clearTimeout(probeTimer)
@@ -707,6 +1149,15 @@ onBeforeUnmount(() => {
   gap: 1.25rem;
   padding: 1rem 1.25rem 1.25rem;
   border-top: 1px solid var(--glass-border);
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 768px) {
+  .fm-body {
+    max-height: min(56dvh, 560px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
 @media (max-width: 1023.5px) {
@@ -979,5 +1430,173 @@ onBeforeUnmount(() => {
   .fm-pills {
     display: none;
   }
+}
+
+.fm-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.fm-inline-action {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.15rem 0.25rem;
+}
+
+.fm-specs-toggle-row {
+  display: flex;
+  align-items: center;
+}
+
+.fm-newcat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 168, 124, 0.45);
+  background: rgba(201, 168, 124, 0.08);
+}
+
+.fm-newcat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.fm-newcat-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.fm-check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.fm-sync-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 168, 124, 0.35);
+  background: rgba(201, 168, 124, 0.08);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.fm-sync-banner input {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.fm-sync-banner code {
+  color: var(--accent);
+}
+
+.fm-seo-box {
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.fm-seo-toggle {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border: none;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fm-seo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.fm-kw-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+
+.fm-kw-pill {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.fm-kw-pill--ok {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.15);
+  color: #a7f3d0;
+}
+
+.fm-kw-word-ok {
+  color: #a7f3d0;
+  font-weight: 600;
+}
+
+.fm-noindex-active {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+.fm-faq-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.fm-faq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fm-faq-remove {
+  min-height: 30px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.14);
+  color: #fecaca;
+  font-size: 0.72rem;
+  cursor: pointer;
 }
 </style>

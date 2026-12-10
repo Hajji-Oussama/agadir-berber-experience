@@ -1,0 +1,19 @@
+{
+  "titleSuffix": "- Agadir Berber Experience",
+  "defaultOgImage": "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto/v1782908638/Design_sans_titre_1_1_b82llb.png",
+  "priceRange": "250 MAD - 600 MAD",
+  "openingHours": "Mo-Su 08:00-20:00",
+  "geo": {
+    "latitude": 30.3878232,
+    "longitude": -9.5687388
+  },
+  "announcementBanner": {
+    "enabled": false,
+    "link": "/services",
+    "messages": {
+      "en": "hotel pickup in Agadir & Taghazout on every tour — direct local rates with zero middleman fees.",
+      "fr": "Transfert hôtel depuis Agadir & Taghazout sur chaque activité — tarifs directs sans intermédiaire.",
+      "ar": "نقل من فنادق أكادير وتغازوت في جميع التجارب — أسعار محلية مباشرة بدون عمولات الوسطاء."
+    }
+  }
+}

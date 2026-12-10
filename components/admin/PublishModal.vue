@@ -21,6 +21,10 @@
               <code dir="ltr">content/{{ activeLocale }}/{{ contentType === 'experience' ? 'experiences' : 'blog' }}/{{ activeSlug }}.md</code>
             </p>
             <p v-if="articleTitle" class="publish-article">{{ articleTitle }}</p>
+            <label class="publish-sync-check">
+              <input v-model="syncSiblings" type="checkbox" />
+              <span>Sync shared fields (image, gallery, price, category, featured, date, visibility) to sibling EN/FR/AR files in this single commit</span>
+            </label>
             <label class="publish-field">
               <span class="publish-field-label">ملاحظة النشر (Commit Note) — optional</span>
               <input
@@ -107,6 +111,7 @@ const props = withDefaults(
     metadata?: Record<string, unknown>
     rawContent?: string
     contentType?: StudioContentType
+    syncSharedLocales?: boolean
   }>(),
   {
     activeLocale: 'ar',
@@ -115,6 +120,7 @@ const props = withDefaults(
     metadata: () => ({}),
     rawContent: '',
     contentType: 'blog',
+    syncSharedLocales: false,
   }
 )
 
@@ -130,6 +136,7 @@ const activeStep = ref(1)
 const commitNote = ref('')
 const commitHash = ref('')
 const commitUrl = ref('')
+const syncSiblings = ref(props.syncSharedLocales)
 const errorMessage = ref<string | null>(null)
 
 const steps = [
@@ -161,6 +168,7 @@ async function publish(): Promise<void> {
         metadata: props.metadata,
         rawContent: props.rawContent,
         commitNote: commitNote.value,
+        syncSharedLocales: syncSiblings.value,
       },
     })
     if (!res?.success || !res?.data?.commitHash) {
@@ -194,6 +202,7 @@ watch(
     if (open) {
       phase.value = 'form'
       activeStep.value = 1
+      syncSiblings.value = props.syncSharedLocales
       errorMessage.value = null
       lockBodyScroll(true)
       if (typeof window !== 'undefined') window.addEventListener('keydown', onEscape)
@@ -284,6 +293,25 @@ onBeforeUnmount(() => {
   font-family: var(--font-heading);
   font-size: 1.1rem;
   color: var(--text-primary);
+}
+
+.publish-sync-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 168, 124, 0.3);
+  background: rgba(201, 168, 124, 0.08);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.publish-sync-check input {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
 }
 
 .publish-field {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import siteConfig from '~/data/siteConfig.json'
-import { BLOG_CATEGORIES, BLOG_PAGE_SIZE } from '~/data/blogConfig'
+import { BLOG_PAGE_SIZE } from '~/data/blogConfig'
 import { generateBreadcrumbSchema } from '~/composables/useJsonLd'
 import { runSafeAsync, useOnlineStatus } from '~/composables/useSafeAsync'
 import type { FilterCategoryOption } from '~/components/ui/FilterBar.vue'
@@ -17,6 +17,7 @@ interface BlogArticleItem {
 }
 
 const { locale, t } = useI18n()
+const { getBlogCategories, getCategoryLabel } = useCategories()
 const { isOffline } = useOnlineStatus()
 const fetchError = ref<string | null>(null)
 
@@ -31,7 +32,9 @@ const { data: articles, refresh } = await useAsyncData<BlogArticleItem[]>(
     if (error) {
       fetchError.value = error.message
     }
-    return (data ?? []) as BlogArticleItem[]
+    return ((data ?? []) as Array<BlogArticleItem & { noindex?: unknown }>).filter(
+      (item) => item.noindex !== true && item.noindex !== 'true'
+    ) as BlogArticleItem[]
   },
 )
 
@@ -76,14 +79,20 @@ const sortedArticles = computed<BlogArticleItem[]>(() => {
 
 const categoryOptions = computed<FilterCategoryOption[]>(() => {
   const all = sortedArticles.value
-  return BLOG_CATEGORIES.map((catId) => ({
-    id: catId,
-    label: t(`blog.categories.${catId}`),
-    count:
-      catId === 'all'
-        ? all.length
-        : all.filter((item) => item.category === catId).length,
-  })).filter((opt) => opt.id === 'all' || (opt.count ?? 0) > 0)
+  const dynamicCats = getBlogCategories()
+  const baseOptions: FilterCategoryOption[] = [
+    {
+      id: 'all',
+      label: t('blog.categories.all'),
+      count: all.length,
+    },
+    ...dynamicCats.map((cat) => ({
+      id: cat.slug,
+      label: getCategoryLabel('blog', cat.slug, locale.value),
+      count: all.filter((item) => item.category === cat.slug).length,
+    })),
+  ]
+  return baseOptions.filter((opt) => opt.id === 'all' || (opt.count ?? 0) > 0)
 })
 
 const filteredArticles = computed<BlogArticleItem[]>(() => {

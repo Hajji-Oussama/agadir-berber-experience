@@ -81,6 +81,10 @@ Blog field rules:
 | `date`        | ISO format `YYYY-MM-DD`. Used for newest-first sorting.              |
 | `category`    | One of `guides`, `travel-tips`, `food-culture`, `desert-adventures`. |
 | `featured`    | Optional boolean (`true` pins article at top of blog listing).       |
+| `focusKeyword` | Optional primary target keyword for SEO checklist scoring.           |
+| `quickAnswer` | Optional 40–60 word direct summary for AEO / AI search snippets.     |
+| `noindex`     | Optional boolean (`true` hides draft from Google/AI & sitemap).      |
+| `faqs`        | Optional list of `{ q, a }` Q&A objects rendered as `FAQPage` schema.|
 | `sitemap.loc` | MUST equal `/[locale]/blog/[slug]` with the real locale and slug.    |
 
 ### 2.2 Experience Page Frontmatter (`content/[locale]/experiences/[slug].md`)

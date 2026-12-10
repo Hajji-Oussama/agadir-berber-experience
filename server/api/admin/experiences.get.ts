@@ -20,6 +20,8 @@ export interface ExperienceLocaleEntry {
   category: string
   vehicle: string
   seats: string
+  galleryCount: number
+  seoReady: boolean
   sha?: string
 }
 
@@ -34,6 +36,8 @@ export interface ExperienceCatalogItem {
   category: string
   vehicle: string
   seats: string
+  galleryCount: number
+  seoReadyCount: number
   availability: AdminLocale[]
   locales: Record<AdminLocale, ExperienceLocaleEntry>
 }
@@ -59,6 +63,8 @@ function emptyLocaleEntry(): ExperienceLocaleEntry {
     category: '',
     vehicle: '',
     seats: '',
+    galleryCount: 0,
+    seoReady: false,
   }
 }
 
@@ -91,20 +97,40 @@ export default defineEventHandler(async (event) => {
       try {
         const file = await storage.readFile(repoRelativeContentPath(locale, slug, 'experience'))
         if (!file) return { slug, locale, entry: emptyLocaleEntry() }
-        const { metadata } = parseArticleFile(file.content)
+        const { metadata, body } = parseArticleFile(file.content)
+        const titleStr = asString(metadata.title)
+        const descStr = asString(metadata.description)
+        const imgStr = asString(metadata.image)
+        const galleryArr = Array.isArray(metadata.gallery) ? metadata.gallery : []
+        let galleryCount = galleryArr.length
+        if (galleryCount === 0 && typeof body === 'string') {
+          const inlineMatch = body.match(/:image-gallery\{[^}]*:images=(["'])(\[[\s\S]*?\])\1/)
+          if (inlineMatch?.[2]) {
+            try {
+              const parsedImgs = JSON.parse(inlineMatch[2])
+              if (Array.isArray(parsedImgs)) galleryCount = parsedImgs.length
+            } catch {
+              // ignore unparseable inline gallery JSON
+            }
+          }
+        }
+        const seoReady =
+          titleStr.trim().length >= 10 && descStr.trim().length >= 50 && imgStr.trim() !== ''
         return {
           slug,
           locale,
           entry: {
             exists: true,
-            title: asString(metadata.title),
-            description: asString(metadata.description),
-            image: asString(metadata.image),
+            title: titleStr,
+            description: descStr,
+            image: imgStr,
             price: asPrice(metadata.price),
             duration: asString(metadata.duration),
             category: asString(metadata.category),
             vehicle: asString(metadata.vehicle),
             seats: asString(metadata.seats),
+            galleryCount,
+            seoReady,
             sha: file.sha,
           } satisfies ExperienceLocaleEntry,
         }
@@ -135,6 +161,7 @@ export default defineEventHandler(async (event) => {
         locales.ar
       const price = primary.price
       const priceEur = price != null ? Math.round(price * eurRate) : null
+      const seoReadyCount = availability.filter((l) => locales[l].seoReady).length
 
       return {
         slug,
@@ -147,6 +174,8 @@ export default defineEventHandler(async (event) => {
         category: primary.category,
         vehicle: primary.vehicle,
         seats: primary.seats,
+        galleryCount: primary.galleryCount,
+        seoReadyCount,
         availability,
         locales,
       }

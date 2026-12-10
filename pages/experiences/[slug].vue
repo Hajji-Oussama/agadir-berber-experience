@@ -17,6 +17,7 @@ import ContentProseStrong from '~/components/content/ProseStrong.vue'
 
 const route = useRoute()
 const { locale, t } = useI18n()
+const { getCategoryLabel } = useCategories()
 const { handleBooking } = useBooking()
 import siteConfig from '~/data/siteConfig.json'
 import { runSafeAsync } from '~/composables/useSafeAsync'
@@ -79,7 +80,9 @@ const { data: otherExperiences } = await useAsyncData(
           .find(),
       { context: 'ExperienceDetailPage', fnName: 'fetchOtherExperiences', fallback: [] },
     )
-    return data ?? []
+    return (data ?? []).filter(
+      (item) => (item as { noindex?: unknown }).noindex !== true && (item as { noindex?: unknown }).noindex !== 'true'
+    )
   },
 )
 
@@ -89,6 +92,10 @@ useSeoMeta({
   ogTitle: () => experience.value?.title ?? 'Experience',
   ogDescription: () => experience.value?.description ?? '',
   ogImage: () => experience.value?.image ?? '',
+  robots: () =>
+    experience.value?.noindex === true || experience.value?.noindex === 'true'
+      ? 'noindex, nofollow'
+      : undefined,
   twitterCard: 'summary_large_image',
 })
 
@@ -185,10 +192,7 @@ onMounted(() => {
 })
 
 function categoryLabel(cat?: string): string {
-  if (!cat) return ''
-  const key = `services_page.categories.${cat}`
-  const translated = t(key)
-  return translated === key ? cat : translated
+  return getCategoryLabel('experiences', cat, locale.value)
 }
 
 onBeforeUnmount(() => {
@@ -240,6 +244,11 @@ onBeforeUnmount(() => {
         </aside>
 
         <article class="glass-card experience-content">
+          <ContentQuickAnswer
+            v-if="experience.quickAnswer"
+            :title="experience.title"
+            :answer="String(experience.quickAnswer)"
+          />
           <ContentRenderer :value="experience" :components="mdcComponents" />
         </article>
       </div>

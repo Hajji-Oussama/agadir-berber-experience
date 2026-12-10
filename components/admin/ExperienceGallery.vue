@@ -28,7 +28,13 @@
           :aria-label="`Expand gallery image ${index + 1} of ${items.length}`"
           @click="openLightbox(index, $event)"
         >
-          <img :src="url" :alt="`Gallery image ${index + 1}`" loading="lazy" width="160" height="120" />
+          <img
+            :src="resolveThumbSrc(url)"
+            :alt="`Gallery image ${index + 1}`"
+            loading="lazy"
+            width="160"
+            height="120"
+          />
         </button>
         <span class="gallery-index" aria-hidden="true">{{ index + 1 }}</span>
         <div class="gallery-thumb-actions" role="group" :aria-label="`Actions for image ${index + 1}`">
@@ -97,12 +103,12 @@
         <div class="gallery-upload-row">
           <label class="gallery-upload-btn" for="gallery-upload-input">
             <AdminIcon name="plus" :size="14" />
-            <span>{{ uploadFile ? 'Change file' : 'Upload local image' }}</span>
+            <span>{{ uploadButtonLabel }}</span>
           </label>
           <input
             id="gallery-upload-input"
             type="file"
-            accept="image/*"
+            accept="image/webp,image/jpeg,image/png,image/avif"
             class="visually-hidden"
             @change="onUploadFileChange"
           />
@@ -123,8 +129,17 @@
             >
               Blog
             </button>
+            <button
+              type="button"
+              class="gallery-dest"
+              :class="{ 'gallery-dest--active': uploadDestination === 'shop' }"
+              @click="uploadDestination = 'shop'"
+            >
+              Shop
+            </button>
           </div>
         </div>
+        <p v-if="uploadCompressionInfo" class="gallery-compress-note">{{ uploadCompressionInfo }}</p>
         <div v-if="uploadFile" class="gallery-upload-detail">
           <img
             v-if="uploadPreviewUrl"
@@ -190,7 +205,14 @@
             :title="asset.url"
             @click="add(asset.url)"
           >
-            <img :src="asset.url" alt="" loading="lazy" width="72" height="54" aria-hidden="true" />
+            <img
+              :src="resolveThumbSrc(asset.url, asset.previewUrl)"
+              alt=""
+              loading="lazy"
+              width="72"
+              height="54"
+              aria-hidden="true"
+            />
             <span class="gallery-asset-check" aria-hidden="true">
               <AdminIcon :name="items.includes(asset.url) ? 'check' : 'plus'" :size="14" />
             </span>
@@ -237,7 +259,7 @@
             </div>
             <img
               v-if="lightboxIndex !== null && items[lightboxIndex]"
-              :src="items[lightboxIndex]"
+              :src="resolveThumbSrc(items[lightboxIndex])"
               :alt="`Gallery image ${(lightboxIndex ?? 0) + 1}`"
               class="gallery-lightbox-img"
             />
@@ -257,6 +279,8 @@
 </template>
 
 <script setup lang="ts">
+import { compressImageToWebP, CLIENT_MAX_UPLOAD_BYTES } from '~/utils/imageCompress'
+
 const props = withDefaults(
   defineProps<{
     modelValue?: string[]
@@ -270,12 +294,22 @@ const emit = defineEmits<{
 
 const items = computed(() => (Array.isArray(props.modelValue) ? props.modelValue : []))
 
+interface GalleryMediaItem {
+  filename: string
+  url: string
+  previewUrl?: string
+  folder?: string
+  isLocal: boolean
+}
+
 const isPickerOpen = ref(false)
 const pickerSearch = ref('')
 const pickerLoading = ref(false)
 const pickerError = ref<string | null>(null)
 const pickerLoaded = ref(false)
-const mediaItems = ref<{ filename: string; url: string; isLocal: boolean }[]>([])
+const mediaMode = ref<'github' | 'cloudinary' | 'local'>('local')
+const mediaItems = ref<GalleryMediaItem[]>([])
+const pinnedPreviews = new Map<string, string>()
 const manualUrl = ref('')
 const manualError = ref<string | null>(null)
 
@@ -283,15 +317,26 @@ const lightboxIndex = ref<number | null>(null)
 const lightboxCloseRef = ref<HTMLButtonElement | null>(null)
 let lastFocusedThumb: HTMLElement | null = null
 
-// ---- Native upload state (mirrors server/utils/admin/mediaName.ts) ----
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+const ACCEPTED_MIME_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png', 'image/avif'])
 const uploadFile = ref<File | null>(null)
 const uploadPreviewUrl = ref<string | null>(null)
 const uploadName = ref('')
-const uploadDestination = ref<'blog' | 'experiences'>('experiences')
+const uploadDestination = ref<'blog' | 'experiences' | 'shop'>('experiences')
+const uploadCompressionInfo = ref<string | null>(null)
 const isUploadDragging = ref(false)
 const uploading = ref(false)
 const uploadError = ref<string | null>(null)
+
+const uploadButtonLabel = computed(() => {
+  if (uploadFile.value) return 'Change WebP File'
+  if (mediaMode.value === 'github') return 'Upload WebP to GitHub'
+  if (mediaMode.value === 'cloudinary') return 'Upload to Cloudinary'
+  return 'Upload WebP Image'
+})
+
+function resolveThumbSrc(url: string, fallbackPreview?: string): string {
+  return pinnedPreviews.get(url) || fallbackPreview || url
+}
 
 function sanitizeUploadBasename(raw: string): string {
   const withoutExt = raw.split('?')[0].replace(/\.[a-z0-9]+$/i, '')
@@ -309,7 +354,7 @@ function sanitizeUploadBasename(raw: string): string {
 }
 
 const uploadNameValid = computed(() =>
-  /^[a-z0-9]+(-[a-z0-9]+)*\.webp$/.test(uploadName.value)
+  /^[a-z0-9]+(-[a-z0-9]+)*\.(webp|jpe?g|png|avif)$/.test(uploadName.value)
 )
 
 function revokeUploadPreview(): void {
@@ -323,37 +368,51 @@ function revokeUploadPreview(): void {
   }
 }
 
-function pickUploadFile(file: File | undefined | null): void {
+async function pickUploadFile(file: File | undefined | null): Promise<void> {
   uploadError.value = null
+  uploadCompressionInfo.value = null
   if (!file) return
-  if (!file.type.startsWith('image/')) {
-    uploadError.value = 'Only image files are accepted (webp, jpg, png, gif, avif).'
+  if (!ACCEPTED_MIME_TYPES.has(file.type.toLowerCase())) {
+    uploadError.value = 'Only WebP, JPEG, PNG, and AVIF images are accepted (SVG/scripts blocked).'
     return
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    uploadError.value = 'Image exceeds the 8 MiB upload limit.'
+
+  let prepared = file
+  try {
+    const compressed = await compressImageToWebP(file, { maxWidth: 1600, quality: 0.82 })
+    prepared = compressed.file
+    uploadCompressionInfo.value = compressed.summaryLabel
+  } catch {
+    prepared = file
+  }
+
+  if (prepared.size > CLIENT_MAX_UPLOAD_BYTES) {
+    uploadError.value = 'Image still exceeds the 4 MiB upload limit after compression.'
+    uploadCompressionInfo.value = null
     return
   }
   revokeUploadPreview()
-  uploadFile.value = file
-  uploadPreviewUrl.value = URL.createObjectURL(file)
-  uploadName.value = `${sanitizeUploadBasename(file.name)}.webp`
+  uploadFile.value = prepared
+  uploadPreviewUrl.value = URL.createObjectURL(prepared)
+  const ext = prepared.type === 'image/webp' ? 'webp' : prepared.name.split('.').pop()?.toLowerCase() || 'webp'
+  uploadName.value = `${sanitizeUploadBasename(prepared.name)}.${ext}`
 }
 
 function onUploadFileChange(e: Event): void {
   const input = e.target as HTMLInputElement | null
-  pickUploadFile(input?.files?.[0])
+  void pickUploadFile(input?.files?.[0])
   if (input) input.value = ''
 }
 
 function onUploadDrop(e: DragEvent): void {
   isUploadDragging.value = false
-  pickUploadFile(e.dataTransfer?.files?.[0])
+  void pickUploadFile(e.dataTransfer?.files?.[0])
 }
 
 function sanitizeUploadName(): void {
   const seed = uploadName.value.trim() !== '' ? uploadName.value : (uploadFile.value?.name ?? 'image')
-  uploadName.value = `${sanitizeUploadBasename(seed)}.webp`
+  const ext = uploadFile.value?.type === 'image/webp' ? 'webp' : 'webp'
+  uploadName.value = `${sanitizeUploadBasename(seed)}.${ext}`
 }
 
 async function uploadToGallery(): Promise<void> {
@@ -362,6 +421,7 @@ async function uploadToGallery(): Promise<void> {
   uploading.value = true
   uploadError.value = null
   try {
+    const localObjUrl = URL.createObjectURL(uploadFile.value)
     const form = new FormData()
     form.append('file', uploadFile.value, uploadName.value)
     form.append('filename', uploadName.value)
@@ -369,25 +429,39 @@ async function uploadToGallery(): Promise<void> {
     const res = await $fetch<{
       success: boolean
       url?: string
+      previewUrl?: string
       filename?: string
+      mode?: 'github' | 'cloudinary' | 'local'
+      pendingRebuild?: boolean
       error?: { message?: string }
     }>('/api/admin/upload', { method: 'POST', body: form })
     if (!res?.success || !res.url) {
+      URL.revokeObjectURL(localObjUrl)
       throw new Error(res?.error?.message ?? 'Upload failed.')
     }
-    // Make the new asset visible in the picker AND append it to the
-    // `gallery` frontmatter array so the thumbnail renders immediately.
+    if (res.mode) mediaMode.value = res.mode
+    pinnedPreviews.set(res.url, res.previewUrl || localObjUrl)
     mediaItems.value = [
-      { filename: res.filename ?? res.url, url: res.url, isLocal: true },
-      ...mediaItems.value,
+      {
+        filename: res.filename ?? res.url,
+        url: res.url,
+        previewUrl: res.previewUrl || localObjUrl,
+        folder: uploadDestination.value,
+        isLocal: res.mode === 'local',
+      },
+      ...mediaItems.value.filter((i) => i.url !== res.url),
     ]
     pickerLoaded.value = true
     add(res.url)
     revokeUploadPreview()
     uploadFile.value = null
     uploadName.value = ''
-  } catch (err) {
-    uploadError.value = err instanceof Error ? err.message : 'Upload failed.'
+    uploadCompressionInfo.value = res.pendingRebuild
+      ? 'Committed to GitHub — live on public site after ~60s Vercel build.'
+      : null
+  } catch (err: unknown) {
+    const wrapped = err as { data?: { error?: { message?: string } }; message?: string }
+    uploadError.value = wrapped?.data?.error?.message || wrapped?.message || 'Upload failed.'
   } finally {
     uploading.value = false
   }
@@ -395,6 +469,16 @@ async function uploadToGallery(): Promise<void> {
 
 onBeforeUnmount(() => {
   revokeUploadPreview()
+  for (const url of pinnedPreviews.values()) {
+    if (url.startsWith('blob:')) {
+      try {
+        URL.revokeObjectURL(url)
+      } catch {
+        // best effort
+      }
+    }
+  }
+  pinnedPreviews.clear()
 })
 
 function setItems(next: string[]): void {
@@ -422,6 +506,7 @@ function isAllowedUrl(url: string): boolean {
   return (
     trimmed.startsWith('/images/blog/') ||
     trimmed.startsWith('/images/experiences/') ||
+    trimmed.startsWith('/images/shop/') ||
     trimmed.startsWith('https://res.cloudinary.com/') ||
     /^https?:\/\/.+\.(webp|jpe?g|png|gif|avif)(\?.*)?$/i.test(trimmed)
   )
@@ -455,8 +540,10 @@ async function loadMedia(): Promise<void> {
   try {
     const res = await $fetch<{
       success: boolean
-      data?: { filename: string; url: string; isLocal: boolean }[]
+      data?: GalleryMediaItem[]
+      meta?: { mediaMode?: 'github' | 'cloudinary' | 'local' }
     }>('/api/admin/media')
+    if (res?.meta?.mediaMode) mediaMode.value = res.meta.mediaMode
     mediaItems.value = Array.isArray(res?.data) ? res.data : []
     pickerLoaded.value = true
   } catch (err) {
@@ -778,9 +865,17 @@ function onLightboxKeydown(e: KeyboardEvent): void {
   gap: 0.45rem;
   max-height: 220px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   margin: 0;
   padding: 0.1rem;
   list-style: none;
+}
+
+.gallery-compress-note {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #a7f3d0;
 }
 
 .gallery-asset {

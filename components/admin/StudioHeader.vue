@@ -16,6 +16,35 @@
         :dirty="dirty"
         @select="(locale, slug) => emit('select', locale, slug)"
       />
+      <div v-if="activeSlug" class="locale-switcher" role="group" aria-label="Switch or create locale translation">
+        <button
+          v-for="loc in (['en', 'fr', 'ar'] as const)"
+          :key="loc"
+          type="button"
+          class="locale-pill"
+          :class="{
+            'locale-pill--active': activeLocale === loc,
+            'locale-pill--missing': activeLocale !== loc && !localeAvailability?.[loc],
+          }"
+          :title="
+            activeLocale === loc
+              ? `Editing ${loc.toUpperCase()}`
+              : localeAvailability?.[loc]
+                ? `Switch to ${loc.toUpperCase()}`
+                : contentType === 'experience'
+                  ? `${loc.toUpperCase()} unavailable`
+                  : `Create missing ${loc.toUpperCase()} translation`
+          "
+          :disabled="contentType === 'experience' && !localeAvailability?.[loc]"
+          @click="emit('switch-locale', loc)"
+        >
+          <span aria-hidden="true">{{ loc === 'en' ? '🇬🇧' : loc === 'fr' ? '🇫🇷' : '🇸🇦' }}</span>
+          <span>{{ loc.toUpperCase() }}</span>
+          <span class="locale-pill-mark" aria-hidden="true">
+            {{ localeAvailability?.[loc] ? '✓' : '+' }}
+          </span>
+        </button>
+      </div>
       <button
         v-if="contentType !== 'experience'"
         type="button"
@@ -137,6 +166,7 @@ withDefaults(
     errorMessage?: string | null
     readingTime?: string
     contentType?: StudioContentType
+    localeAvailability?: Partial<Record<StudioLocale, boolean>>
   }>(),
   {
     articles: () => [],
@@ -148,11 +178,13 @@ withDefaults(
     errorMessage: null,
     readingTime: '',
     contentType: 'blog',
+    localeAvailability: () => ({}),
   }
 )
 
 const emit = defineEmits<{
   (e: 'select', locale: StudioLocale, slug: string): void
+  (e: 'switch-locale', locale: StudioLocale): void
   (e: 'change-mode', mode: ViewMode): void
   (e: 'save'): void
   (e: 'publish'): void
@@ -218,9 +250,13 @@ const isNewArticleOpen = ref(false)
   flex-shrink: 0;
 }
 
-/* Responsive collapse (<=1200px): reading pill goes icon-only and
-   action buttons scale down so the selector never gets squeezed. */
-@media (max-width: 1200px) {
+/* Responsive collapse & anti-overlap wrapping */
+@media (max-width: 1380px) {
+  .mode-btn kbd,
+  .save-btn kbd {
+    display: none;
+  }
+
   .reading-pill-text {
     display: none;
   }
@@ -228,7 +264,28 @@ const isNewArticleOpen = ref(false)
   .reading-pill {
     padding: 0.35rem 0.5rem;
   }
+}
 
+@media (max-width: 1360px) {
+  .studio-header {
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+    padding: 0.55rem 1rem;
+  }
+
+  .header-group--content {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .header-group--modes,
+  .header-group--actions {
+    flex: 0 1 auto;
+  }
+}
+
+@media (max-width: 1200px) {
   .save-btn,
   .publish-btn {
     padding: 0 0.625rem;
@@ -301,6 +358,66 @@ const isNewArticleOpen = ref(false)
 
 .new-article-btn:hover {
   background: rgba(5, 150, 105, 0.3);
+}
+
+.locale-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  padding: 0.2rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.locale-pill {
+  height: 1.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.locale-pill:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.locale-pill--active {
+  border-color: rgba(201, 168, 124, 0.65);
+  background: rgba(201, 168, 124, 0.2);
+  color: var(--accent);
+}
+
+.locale-pill--missing {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.18);
+  opacity: 0.75;
+}
+
+.locale-pill:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.locale-pill-mark {
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+@media (max-width: 900px) {
+  .locale-pill-mark {
+    display: none;
+  }
 }
 
 .mode-btn {

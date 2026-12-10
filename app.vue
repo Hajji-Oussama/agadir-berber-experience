@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import { useLocaleHead } from '#i18n'
+import seoConfig from '~/data/seoConfig.json'
 import { generateOrganizationSchema } from '~/composables/useJsonLd'
 
 const { locale } = useI18n()
 const head = useLocaleHead()
 
+const titleSuffix =
+  typeof seoConfig.titleSuffix === 'string' && seoConfig.titleSuffix.trim() !== ''
+    ? seoConfig.titleSuffix.trim()
+    : '- Agadir Berber Experience'
+
 useSeoMeta({
   title: 'Agadir Berber Experience - Authentic Desert & Outdoor Adventures',
-  titleTemplate: '%s - Agadir Berber Experience',
+  titleTemplate: (title?: string) =>
+    title ? `${title} ${titleSuffix}` : `Agadir Berber Experience ${titleSuffix}`,
   description: 'Authentic desert quad biking, camel trekking, and Moroccan experiences in Agadir.',
+  ogImage: seoConfig.defaultOgImage || undefined,
 })
 
 useHead({

@@ -1,10 +1,11 @@
 import { requireAdminSession } from '../../utils/admin/auth'
-import {
-  validateCurrencyConfig,
-  validateSiteConfig,
-} from '../../utils/admin/configValidator'
+import { validateDataConfigPayload } from '../../utils/admin/configValidator'
 import { sendAdminError } from '../../utils/admin/endpointHelpers'
-import { repoRelativeDataPath } from '../../utils/admin/pathGuard'
+import {
+  ALLOWED_DATA_CONFIG_KEYS,
+  repoRelativeDataPath,
+  type AdminDataConfigKey,
+} from '../../utils/admin/pathGuard'
 import { getAdminStorage, type CommitFileChange } from '../../utils/admin/storage'
 
 export default defineEventHandler(async (event) => {
@@ -14,7 +15,9 @@ export default defineEventHandler(async (event) => {
     const body = await readBody<{
       currencyConfig?: unknown
       siteConfig?: unknown
-      shas?: { currencyConfig?: unknown; siteConfig?: unknown }
+      categoriesConfig?: unknown
+      seoConfig?: unknown
+      shas?: Partial<Record<AdminDataConfigKey, unknown>>
       publishNow?: unknown
       commitNote?: unknown
     }>(event)
@@ -22,32 +25,11 @@ export default defineEventHandler(async (event) => {
     const changes: CommitFileChange[] = []
     const updated: Record<string, unknown> = {}
 
-    if (body?.currencyConfig !== undefined) {
-      const check = validateCurrencyConfig(body.currencyConfig)
-      if (!check.isValid) {
-        setResponseStatus(event, 400)
-        return {
-          success: false,
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: check.errors.join(' '),
-            details: check.errors,
-          },
-        }
-      }
-      updated.currencyConfig = check.normalized
-      changes.push({
-        path: repoRelativeDataPath('currencyConfig'),
-        content: `${JSON.stringify(check.normalized, null, 2)}\n`,
-        action: 'upsert',
-        ...(typeof body?.shas?.currencyConfig === 'string' && body.shas.currencyConfig
-          ? { baseSha: body.shas.currencyConfig }
-          : {}),
-      })
-    }
+    for (const key of ALLOWED_DATA_CONFIG_KEYS) {
+      const payload = body?.[key]
+      if (payload === undefined) continue
 
-    if (body?.siteConfig !== undefined) {
-      const check = validateSiteConfig(body.siteConfig)
+      const check = validateDataConfigPayload(key, payload)
       if (!check.isValid) {
         setResponseStatus(event, 400)
         return {
@@ -59,14 +41,14 @@ export default defineEventHandler(async (event) => {
           },
         }
       }
-      updated.siteConfig = check.normalized
+
+      updated[key] = check.normalized
+      const sha = body?.shas?.[key]
       changes.push({
-        path: repoRelativeDataPath('siteConfig'),
+        path: repoRelativeDataPath(key),
         content: `${JSON.stringify(check.normalized, null, 2)}\n`,
         action: 'upsert',
-        ...(typeof body?.shas?.siteConfig === 'string' && body.shas.siteConfig
-          ? { baseSha: body.shas.siteConfig }
-          : {}),
+        ...(typeof sha === 'string' && sha ? { baseSha: sha } : {}),
       })
     }
 
@@ -76,7 +58,8 @@ export default defineEventHandler(async (event) => {
         success: false,
         error: {
           code: 'NO_CHANGES',
-          message: 'Provide currencyConfig and/or siteConfig to save.',
+          message:
+            'Provide currencyConfig, siteConfig, categoriesConfig, and/or seoConfig to save.',
         },
       }
     }
@@ -91,48 +74,51 @@ export default defineEventHandler(async (event) => {
         : `chore(config): update ${changes.map((c) => c.path).join(', ')}`
       const commitResult = await storage.publishBatch(changes, commitMsg)
 
-      // Read back updated SHAs so subsequent saves match the new tree.
-      const [currencyAfter, siteAfter] = await Promise.all([
-        storage.readFile('data/currencyConfig.json'),
-        storage.readFile('data/siteConfig.json'),
-      ])
+      const refreshed = await Promise.all(
+        ALLOWED_DATA_CONFIG_KEYS.map(async (key) => ({
+          key,
+          file: await storage.readFile(repoRelativeDataPath(key)),
+        }))
+      )
+      const shas: Partial<Record<AdminDataConfigKey, string | undefined>> = {}
+      for (const entry of refreshed) {
+        shas[entry.key] = entry.file?.sha
+      }
 
       return {
         success: true,
         data: {
-          mode: commitResult.mode,
+          mode: storage.mode,
           published: true,
-          commitHash: commitResult.shortSha,
-          commitSha: commitResult.commitSha,
-          commitUrl: commitResult.commitUrl,
-          savedAt: commitResult.publishedAt,
-          shas: {
-            currencyConfig: currencyAfter?.sha,
-            siteConfig: siteAfter?.sha,
-          },
-          ...updated,
+          commit: commitResult,
+          updated,
+          shas,
         },
       }
     }
 
-    const newShas: Record<string, string | undefined> = {}
+    if (storage.mode === 'github') {
+      return {
+        success: true,
+        data: {
+          mode: 'github',
+          published: false,
+          updated,
+          stagedOnClientOnly: true,
+        },
+      }
+    }
+
     for (const change of changes) {
-      const key = change.path.includes('currencyConfig') ? 'currencyConfig' : 'siteConfig'
-      const saved = await storage.writeDraft(change.path, change.content, {
-        commitMessage: `chore(config): update ${change.path}`,
-        expectedSha: change.baseSha,
-      })
-      newShas[key] = saved.sha
+      await storage.writeDraft(change.path, change.content)
     }
 
     return {
       success: true,
       data: {
-        mode: storage.mode,
+        mode: 'local',
         published: false,
-        savedAt: new Date().toISOString(),
-        shas: newShas,
-        ...updated,
+        updated,
       },
     }
   } catch (err) {

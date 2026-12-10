@@ -1,4 +1,6 @@
+import defaultCategoriesConfig from '../../../data/categoriesConfig.json'
 import defaultCurrencyConfig from '../../../data/currencyConfig.json'
+import defaultSeoConfig from '../../../data/seoConfig.json'
 import defaultSiteConfig from '../../../data/siteConfig.json'
 import { requireAdminSession } from '../../utils/admin/auth'
 import { sendAdminError } from '../../utils/admin/endpointHelpers'
@@ -9,30 +11,30 @@ export default defineEventHandler(async (event) => {
     requireAdminSession(event)
 
     const storage = getAdminStorage(event)
-    const [currencyFile, siteFile] = await Promise.all([
+    const [currencyFile, siteFile, categoriesFile, seoFile] = await Promise.all([
       storage.readFile('data/currencyConfig.json'),
       storage.readFile('data/siteConfig.json'),
+      storage.readFile('data/categoriesConfig.json'),
+      storage.readFile('data/seoConfig.json'),
     ])
-
-    let currencyConfig = defaultCurrencyConfig
-    let siteConfig = defaultSiteConfig
-
-    if (currencyFile?.content) {
-      currencyConfig = JSON.parse(currencyFile.content)
-    }
-    if (siteFile?.content) {
-      siteConfig = JSON.parse(siteFile.content)
-    }
 
     return {
       success: true,
       data: {
         mode: storage.mode,
-        currencyConfig,
-        siteConfig,
+        currencyConfig: currencyFile?.content
+          ? JSON.parse(currencyFile.content)
+          : defaultCurrencyConfig,
+        siteConfig: siteFile?.content ? JSON.parse(siteFile.content) : defaultSiteConfig,
+        categoriesConfig: categoriesFile?.content
+          ? JSON.parse(categoriesFile.content)
+          : defaultCategoriesConfig,
+        seoConfig: seoFile?.content ? JSON.parse(seoFile.content) : defaultSeoConfig,
         shas: {
           currencyConfig: currencyFile?.sha,
           siteConfig: siteFile?.sha,
+          categoriesConfig: categoriesFile?.sha,
+          seoConfig: seoFile?.sha,
         },
       },
     }

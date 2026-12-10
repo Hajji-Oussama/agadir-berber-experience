@@ -10,5 +10,7 @@
     "MAD": "MAD",
     "EUR": "€",
     "USD": "$"
-  }
+  },
+  "groupDiscountMad": 50,
+  "groupMinSize": 5
 }

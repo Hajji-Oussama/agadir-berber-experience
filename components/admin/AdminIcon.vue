@@ -60,6 +60,8 @@ export type AdminIconName =
   | 'upload'
   | 'tag-price'
   | 'star'
+  | 'layers'
+  | 'sparkles'
 
 const props = withDefaults(
   defineProps<{
@@ -132,6 +134,10 @@ const PATHS: Record<AdminIconName, string> = {
   'tag-price':
     '<circle cx="12" cy="12" r="10" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /><path d="M12 18V6" />',
   star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />',
+  layers:
+    '<polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" />',
+  sparkles:
+    '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />',
 }
 
 const body = computed(() => PATHS[props.name] ?? PATHS.compass)

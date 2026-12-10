@@ -1,11 +1,11 @@
 # Project State — Agadir Berbère Expérience
 
-Last Updated: 2026-12-04  
+Last Updated: 2026-12-10  
 Active Workspace: `C:\Users\zerohero\Documents\projects\agadir-berber-experience`
 
 ---
 
-## Completed Work (Phase 1, Phase 2, Phase 2.5 & Phase 2.6)
+## Completed Work (Phase 1 – Phase 3.5)
 
 ### Phase 1 — Repo Cleanup, Performance, Security & CRO
 - **Legacy Cleanup & CSS Fix**
@@ -127,6 +127,29 @@ Active Workspace: `C:\Users\zerohero\Documents\projects\agadir-berber-experience
 - **Hardened Security & Strict Isolation:**
   - Enforces `STUDIO_PASSWORD` from runtime env (`503` fail-closed when unset), `HMAC-SHA256` expiring tokens via `STUDIO_SESSION_SECRET`, `HttpOnly; SameSite=Lax; Path=/` cookies (`Secure` on HTTPS), and per-IP login rate limiting (`5` failures / `15m` -> `429` + `Retry-After`).
   - `server/middleware/adminAuth.ts` gates all `/api/admin/**` routes outside `/api/admin/auth/*`; `/admin/**` tagged `noindex, nofollow, noarchive` and isolated from Google Ads `gtag`.
+
+---
+
+## Completed Work (Phase 3.5 — Studio UX, Scroll, Sync, AI-SEO & Full Settings)
+- **Scroll Traps & Responsive Toolbar Fixed (`editor.vue`, `EditorToolbar.vue`, `FrontmatterPanel.vue`, `CodeEditor.client.vue`, `StudioHeader.vue`):**
+  - Eliminated desktop vertical scroll traps in `FrontmatterPanel.vue` (`max-height: min(56dvh, 560px); overflow-y: auto`) and fixed `.studio-shell` / `.studio-main` flex chains so CodeMirror and LivePreview scroll seamlessly without bottom mobile bar overlap.
+  - Refactored `EditorToolbar.vue` into grouped Formatting vs MDC controls with smooth touch scrolling, `‹`/`›` nudge chevrons, and `requestAnimationFrame`-scheduled `ResizeObserver` callbacks (zero `ResizeObserver loop` errors).
+  - Updated `StudioHeader.vue` responsive wrap at `<= 1360px` so the new Locale Switcher never collides with Workspace modes, and expanded `.mdc-detected-bar` wrapping so multi-row chips stay unoccluded.
+- **Dynamic Categories Manager (`data/categoriesConfig.json`, `composables/useCategories.ts`):**
+  - Replaced hardcoded blog & experience category lists across `pages/blog/index.vue`, `pages/services.vue`, `pages/experiences/[slug].vue`, and `FrontmatterPanel.vue` with localized EN/FR/AR entries + `isMotorized` flags in `data/categoriesConfig.json`.
+  - Added dropdown `<select>` + inline `+ New Category` quick creator in `FrontmatterPanel.vue`, conditionally showing `Vehicle` / `Seats` automatically for motorized categories (and inside a collapsed accordion otherwise).
+- **Full-Site Atomic Price Sync (`utils/priceSync.ts`, `server/api/admin/sync-prices.post.ts`, `QuickPriceManager.vue`):**
+  - Synchronizes updated MAD prices across all 3 experience locales (frontmatter `price`, Markdown table rows, `:booking-card`, and `:price` tags) AND matching blog `:booking-card` embeds in one previewable atomic commit, without altering non-price numbers (`2 hours`, `2026`, group discounts).
+- **Unified WebP Experience Gallery & Redesigned Experience Cards (`ExperienceGallery.vue`, `ExperienceCard.vue`, `ExperienceGrid.vue`, `experiences.get.ts`):**
+  - Upgraded `ExperienceGallery.vue` to compress files client-side via `utils/imageCompress.ts` (`<=1600px` WebP, 4 MiB limit), upload to `experiences` / `blog` / `shop`, and render instant `previewUrl` thumbnails.
+  - Upgraded `experiences.get.ts` (including inline `:image-gallery` count fallback & `seoReadyCount`) and redesigned `ExperienceCard.vue` / `ExperienceGrid.vue` into a clean 1/2/3-col grid with category badge, price badge, photo count, SEO status pill, EN/FR/AR readiness badges, and scannable action bar.
+- **Multi-Locale Editor Switcher & Sibling Sync (`useStudio.ts`, `StudioHeader.vue`, `endpointHelpers.ts`, `save.post.ts`, `publish.post.ts`, `PublishModal.vue`):**
+  - Added `🇬🇧 EN | 🇫🇷 FR | 🇸🇦 AR` locale switcher in `StudioHeader.vue` with 1-click translation switching and missing-locale pre-seeded creation.
+  - Added atomic `syncSharedLocales` sibling sync (`image`, `gallery`, `price`, `category`, `featured`, `date`, `noindex`) defaulting ON for experiences and optional for blog articles.
+- **Per-Article SEO/AEO/GEO Panel & 5-Section Settings Control Center (`fileOps.ts`, `AdminSettingsPanel.vue`, `data/seoConfig.json`, `utils/llmsGenerator.ts`, `server/api/admin/regenerate-llms.post.ts`):**
+  - Extended `fileOps.ts` YAML parser/serializer with object-array (`faqs: [{ q, a }]`) + boolean/number support and allowed mixed-case legacy slugs in `pathGuard.ts` / `validator.ts`.
+  - Added collapsible SEO/AEO/FAQ/noindex drawer in `FrontmatterPanel.vue`, rendered `quickAnswer` and `<meta name="robots" content="noindex, nofollow">` on public pages, wired announcement banner + `seoConfig` into `layouts/default.vue`, `app.vue`, and `useJsonLd.ts`.
+  - Rebuilt `AdminSettingsPanel.vue` into a 5-tab Control Center (**Business & Contact**, **Currency & Discounts**, **Categories**, **SEO / AEO / GEO** with 1-click `Regenerate llms.txt & llms-full.txt`, and **Banner & System Health**).
 
 ---
 

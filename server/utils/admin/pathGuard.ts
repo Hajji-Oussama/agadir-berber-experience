@@ -24,7 +24,7 @@ export const EXPERIENCE_SLUGS: readonly string[] = [
   'pottery-workshop',
 ]
 
-const SLUG_PATTERN = /^[a-z0-9-]+$/
+const SLUG_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/
 const MAX_SLUG_LENGTH = 120
 const MAX_FILENAME_LENGTH = 180
 const MEDIA_FILENAME_PATTERN = /^[\p{L}\p{N}._\-() ]+$/u
@@ -117,7 +117,7 @@ function assertValidLocale(locale: unknown): asserts locale is AdminLocale {
   }
 }
 
-function assertValidSlug(slug: unknown): asserts slug is string {
+export function assertValidSlug(slug: unknown): asserts slug is string {
   if (typeof slug !== 'string' || slug.length === 0 || slug.length > MAX_SLUG_LENGTH) {
     throw guardError(400, 'INVALID_SLUG', 'Slug must be a non-empty string up to 120 characters.')
   }
@@ -125,7 +125,7 @@ function assertValidSlug(slug: unknown): asserts slug is string {
     throw guardError(
       400,
       'INVALID_SLUG',
-      'Slug must be lowercase alphanumeric with hyphens only (^[a-z0-9-]+$).'
+      'Slug must be alphanumeric with hyphens or underscores only.'
     )
   }
 }
@@ -224,16 +224,24 @@ export function resolveSafeMediaPath(
   return resolvedPath
 }
 
-export type AdminDataConfigKey = 'currencyConfig' | 'siteConfig'
+export type AdminDataConfigKey =
+  | 'currencyConfig'
+  | 'siteConfig'
+  | 'categoriesConfig'
+  | 'seoConfig'
 
 export const ALLOWED_DATA_CONFIG_KEYS: readonly AdminDataConfigKey[] = [
   'currencyConfig',
   'siteConfig',
+  'categoriesConfig',
+  'seoConfig',
 ] as const
 
 const REPO_CONTENT_PATH_RE =
   /^content\/(ar|en|fr)\/(blog|experiences|shop)\/([A-Za-z0-9][A-Za-z0-9_-]*)\.md$/
-const REPO_DATA_PATH_RE = /^data\/(currencyConfig|siteConfig)\.json$/
+const REPO_DATA_PATH_RE =
+  /^data\/(currencyConfig|siteConfig|categoriesConfig|seoConfig)\.json$/
+const REPO_LLMS_PATH_RE = /^public\/(llms|llms-full)\.txt$/
 const ALLOWED_EXTENDED_CONTENT_DIRS = new Set(['blog', 'experiences', 'shop'])
 
 /** Build canonical repo-relative path for a localized markdown document. */
@@ -286,7 +294,11 @@ export function isRepoPathAllowed(repoPath: string): boolean {
   ) {
     return false
   }
-  return REPO_CONTENT_PATH_RE.test(repoPath) || REPO_DATA_PATH_RE.test(repoPath)
+  return (
+    REPO_CONTENT_PATH_RE.test(repoPath) ||
+    REPO_DATA_PATH_RE.test(repoPath) ||
+    REPO_LLMS_PATH_RE.test(repoPath)
+  )
 }
 
 /**

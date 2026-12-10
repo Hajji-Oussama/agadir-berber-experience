@@ -39,9 +39,8 @@ const RECOMMENDED_ORDER = [
   'pottery-workshop',
 ]
 
-const EXPERIENCE_CATEGORIES = ['all', 'desert', 'beach', 'cultural'] as const
-
 const { locale, t } = useI18n()
+const { getExperienceCategories, getCategoryLabel } = useCategories()
 const localePath = useLocalePath()
 const { handleBooking } = useBooking()
 const { isOffline } = useOnlineStatus()
@@ -58,7 +57,9 @@ const { data: experiences, refresh } = await useAsyncData<ExperienceItem[]>(
     if (error) {
       fetchError.value = error.message
     }
-    return (data ?? []) as ExperienceItem[]
+    return ((data ?? []) as Array<ExperienceItem & { noindex?: unknown }>).filter(
+      (item) => item.noindex !== true && item.noindex !== 'true'
+    ) as ExperienceItem[]
   },
 )
 
@@ -73,14 +74,20 @@ function extractSlug(path?: string): string {
 
 const categoryOptions = computed<FilterCategoryOption[]>(() => {
   const all = experiences.value ?? []
-  return EXPERIENCE_CATEGORIES.map((id) => ({
-    id,
-    label: t(`services_page.categories.${id}`),
-    count:
-      id === 'all'
-        ? all.length
-        : all.filter((item) => item.category === id).length,
-  })).filter((opt) => opt.id === 'all' || (opt.count ?? 0) > 0)
+  const dynamicCats = getExperienceCategories()
+  const baseOptions: FilterCategoryOption[] = [
+    {
+      id: 'all',
+      label: t('services_page.categories.all'),
+      count: all.length,
+    },
+    ...dynamicCats.map((cat) => ({
+      id: cat.slug,
+      label: getCategoryLabel('experiences', cat.slug, locale.value),
+      count: all.filter((item) => item.category === cat.slug).length,
+    })),
+  ]
+  return baseOptions.filter((opt) => opt.id === 'all' || (opt.count ?? 0) > 0)
 })
 
 const sortOptions = computed<FilterSortOption[]>(() => [
@@ -112,10 +119,7 @@ const filteredExperiences = computed<ExperienceItem[]>(() => {
 })
 
 function categoryLabel(cat?: string): string {
-  if (!cat) return ''
-  const key = `services_page.categories.${cat}`
-  const translated = t(key)
-  return translated === key ? cat : translated
+  return getCategoryLabel('experiences', cat, locale.value)
 }
 
 function bookingUrlFor(exp: ExperienceItem): string {

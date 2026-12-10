@@ -11,57 +11,62 @@
         class="exp-thumb"
         loading="lazy"
         width="400"
-        height="220"
+        height="250"
       />
       <span v-else class="exp-thumb exp-thumb--empty" aria-hidden="true">
         <AdminIcon name="compass" :size="40" />
       </span>
 
-      <!-- Floating price pill with glowing border -->
-      <span v-if="exp.price != null" class="exp-price-badge">
-        <AdminIcon name="tag" :size="14" />
-        <span>{{ exp.price }} MAD</span>
-        <span v-if="exp.priceEur != null" class="exp-price-eur">≈ €{{ exp.priceEur }}</span>
+      <span v-if="categoryLabelText" class="exp-cat-pill">
+        {{ categoryLabelText }}
       </span>
 
-      <!-- Frosted hover overlay: quick image swap -->
+      <span v-if="exp.price != null" class="exp-price-badge">
+        <span>{{ exp.price }} MAD</span>
+        <span v-if="exp.priceEur != null" class="exp-price-eur">· €{{ exp.priceEur }}</span>
+      </span>
+
       <div class="exp-cover-overlay">
         <button
           type="button"
           class="exp-overlay-btn"
           :disabled="swapping"
-          :aria-label="swapping ? `Updating image for ${exp.slug}` : `Change cover image for ${exp.slug}`"
+          :aria-label="swapping ? `Updating cover for ${exp.slug}` : `Change cover image for ${exp.slug}`"
           @click="emit('swap', exp, primaryLocale)"
         >
-          <AdminIcon :name="swapping ? 'refresh' : 'image'" :size="16" :class="{ 'is-spinning': swapping }" />
-          <span>{{ swapping ? 'Saving…' : 'Change image' }}</span>
+          <AdminIcon :name="swapping ? 'refresh' : 'image'" :size="15" :class="{ 'is-spinning': swapping }" />
+          <span>{{ swapping ? 'Saving…' : 'Change Cover' }}</span>
         </button>
       </div>
     </div>
 
     <div class="exp-body">
-      <h3 :id="`exp-title-${exp.slug}`" class="exp-title" dir="auto">{{ exp.title }}</h3>
-      <code class="exp-slug" dir="ltr">/experiences/{{ exp.slug }}</code>
+      <div class="exp-head-block">
+        <h3 :id="`exp-title-${exp.slug}`" class="exp-title" dir="auto">{{ exp.title }}</h3>
+        <code class="exp-slug" dir="ltr">/experiences/{{ exp.slug }}</code>
+      </div>
 
-      <!-- Specs row: micro-chip grid -->
-      <dl class="exp-specs">
-        <div v-if="exp.duration" class="exp-spec">
-          <dt><AdminIcon name="clock" :size="14" /><span>Duration</span></dt>
-          <dd dir="auto">{{ exp.duration }}</dd>
-        </div>
-        <div v-if="exp.vehicle" class="exp-spec">
-          <dt><AdminIcon name="car" :size="14" /><span>Vehicle</span></dt>
-          <dd dir="auto">{{ exp.vehicle }}</dd>
-        </div>
-        <div v-if="exp.seats" class="exp-spec">
-          <dt><AdminIcon name="users" :size="14" /><span>Capacity</span></dt>
-          <dd dir="auto">{{ exp.seats }}</dd>
-        </div>
-      </dl>
+      <!-- Clean compact metadata strip: zero empty grid cells -->
+      <div class="exp-meta-strip">
+        <span v-if="exp.duration" class="exp-meta-chip">
+          <AdminIcon name="clock" :size="13" />
+          <span dir="auto">{{ exp.duration }}</span>
+        </span>
+        <span class="exp-meta-chip">
+          <AdminIcon name="image" :size="13" />
+          <span>{{ exp.galleryCount ?? 0 }} photo{{ (exp.galleryCount ?? 0) === 1 ? '' : 's' }}</span>
+        </span>
+        <span
+          class="exp-meta-chip"
+          :class="allSeoReady ? 'exp-meta-chip--ok' : 'exp-meta-chip--warn'"
+          :title="`${exp.seoReadyCount ?? 0} of ${exp.availability.length} locales SEO-complete`"
+        >
+          <AdminIcon :name="allSeoReady ? 'check' : 'alert'" :size="13" />
+          <span>SEO {{ exp.seoReadyCount ?? 0 }}/{{ exp.availability.length || 3 }}</span>
+        </span>
+      </div>
 
-      <!-- Locale sync status: direct jump-to-editor per locale.
-        Safe navigation throughout: a malformed item degrades to
-        "missing" pills instead of crashing the whole grid. -->
+      <!-- Locale readiness & quick jump pills -->
       <div class="exp-locales" role="group" :aria-label="`Edit locales for ${exp.slug}`">
         <button
           v-for="loc in (['en', 'fr', 'ar'] as const)"
@@ -79,10 +84,11 @@
         >
           <span aria-hidden="true">{{ localeFlag(loc) }}</span>
           <span>{{ loc.toUpperCase() }}</span>
+          <span aria-hidden="true">{{ exp.locales?.[loc]?.exists ? '✓' : '—' }}</span>
         </button>
       </div>
 
-      <!-- Floating quick action bar -->
+      <!-- Clean action hierarchy -->
       <div class="exp-actions">
         <button
           type="button"
@@ -90,26 +96,36 @@
           :aria-label="`Edit ${exp.slug} experience`"
           @click="emit('edit', exp.slug, primaryLocale)"
         >
-          <AdminIcon name="pencil" :size="16" />
-          <span>Edit Experience</span>
+          <AdminIcon name="pencil" :size="15" />
+          <span>Edit</span>
         </button>
         <button
           type="button"
-          class="exp-action"
+          class="exp-action exp-action--icon"
           :aria-label="`View ${exp.slug} live`"
+          title="View Live"
           @click="emit('view', exp)"
         >
           <AdminIcon name="external" :size="16" />
-          <span>View Live</span>
         </button>
         <button
           type="button"
-          class="exp-action"
+          class="exp-action exp-action--icon"
           :aria-label="`Copy live link for ${exp.slug}`"
+          title="Copy Link"
           @click="emit('copy', exp)"
         >
           <AdminIcon name="copy" :size="16" />
-          <span>Copy Link</span>
+        </button>
+        <button
+          type="button"
+          class="exp-action exp-action--icon"
+          :disabled="swapping"
+          :aria-label="`Change cover photo for ${exp.slug}`"
+          title="Change Cover"
+          @click="emit('swap', exp, primaryLocale)"
+        >
+          <AdminIcon :name="swapping ? 'refresh' : 'image'" :size="16" :class="{ 'is-spinning': swapping }" />
         </button>
       </div>
     </div>
@@ -139,7 +155,16 @@ const emit = defineEmits<{
   (e: 'copy', exp: ExperienceCatalogItem): void
 }>()
 
+const { getCategoryLabel } = useCategories()
 const primaryLocale = computed(() => primaryExpLocale(props.exp))
+const categoryLabelText = computed(() =>
+  getCategoryLabel('experiences', props.exp.category, 'en')
+)
+const allSeoReady = computed(
+  () =>
+    (props.exp.availability?.length ?? 0) > 0 &&
+    (props.exp.seoReadyCount ?? 0) >= props.exp.availability.length
+)
 </script>
 
 <style scoped>
@@ -151,7 +176,7 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
   border: 1px solid var(--glass-border);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
-    rgba(10, 14, 26, 0.55);
+    rgba(10, 14, 26, 0.58);
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -165,7 +190,7 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
 
 .exp-cover {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.35);
 }
@@ -184,48 +209,58 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
   color: var(--text-secondary);
 }
 
-/* Floating price pill with glowing border */
+.exp-cat-pill {
+  position: absolute;
+  top: 0.7rem;
+  inset-inline-start: 0.7rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: 60px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 14, 26, 0.75);
+  backdrop-filter: blur(8px);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
 .exp-price-badge {
   position: absolute;
   top: 0.7rem;
   inset-inline-end: 0.7rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.4rem 0.85rem;
+  gap: 0.3rem;
+  padding: 0.35rem 0.8rem;
   border-radius: 60px;
   border: 1px solid rgba(var(--accent-rgb, 201, 168, 124), 0.7);
-  background: rgba(10, 14, 26, 0.8);
+  background: rgba(10, 14, 26, 0.85);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: var(--accent);
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   white-space: nowrap;
-  box-shadow:
-    0 0 0 1px rgba(var(--accent-rgb, 201, 168, 124), 0.15),
-    0 0 18px rgba(var(--accent-rgb, 201, 168, 124), 0.35);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb, 201, 168, 124), 0.25);
 }
 
 .exp-price-eur {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
-/* Frosted hover overlay with quick image swap */
 .exp-cover-overlay {
   position: absolute;
   inset: auto 0 0 0;
   display: flex;
   justify-content: center;
-  padding: 0.6rem;
-  background: linear-gradient(to top, rgba(5, 8, 16, 0.72), transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  padding: 0.55rem;
+  background: linear-gradient(to top, rgba(5, 8, 16, 0.75), transparent);
+  backdrop-filter: blur(4px);
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(4px);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -235,42 +270,19 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
   transform: none;
 }
 
-@media (hover: none) {
-  .exp-cover-overlay {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .exp-overlay-btn {
-  min-height: 44px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.55rem 1.1rem;
+  padding: 0.45rem 0.95rem;
   border-radius: 60px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.18s ease, transform 0.15s ease;
-}
-
-.exp-overlay-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.exp-overlay-btn:active:not(:disabled) {
-  transform: scale(0.96);
-}
-
-.exp-overlay-btn:disabled {
-  cursor: wait;
-  opacity: 0.8;
 }
 
 .is-spinning {
@@ -286,17 +298,24 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
 .exp-body {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.7rem;
   padding: 1rem 1.1rem 1.1rem;
   flex: 1;
+}
+
+.exp-head-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
 .exp-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--text-primary);
+  line-height: 1.25;
 }
 
 .exp-slug {
@@ -305,61 +324,35 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
   color: var(--accent);
 }
 
-/* Specs row: micro-chip grid */
-.exp-specs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  align-items: start;
-  margin: 0;
-}
-
-.exp-spec {
+.exp-meta-strip {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
-  min-width: 0;
-}
-
-.exp-spec dt {
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--accent);
-  white-space: nowrap;
-  overflow: hidden;
 }
 
-/* Crucial: icons never shrink — text truncates, the glyph stays crisp. */
-.exp-spec .admin-icon {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  min-width: 14px;
-}
-
-.exp-spec dt span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.exp-spec dd {
-  margin: 0;
-  font-size: 0.825rem;
+.exp-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.74rem;
   font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.exp-meta-chip--ok {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.12);
+  color: #a7f3d0;
+}
+
+.exp-meta-chip--warn {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde68a;
 }
 
 .exp-locales {
@@ -369,26 +362,16 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
 }
 
 .exp-locale-pill {
-  min-height: 44px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.8rem;
+  gap: 0.28rem;
+  padding: 0.2rem 0.7rem;
   border-radius: 60px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   cursor: pointer;
-  transition: background 0.18s ease, transform 0.15s ease, border-color 0.18s ease;
-}
-
-.exp-locale-pill:active {
-  transform: scale(0.95);
-}
-
-.exp-locale-pill:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .exp-locale-pill--en {
@@ -417,27 +400,25 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
   cursor: not-allowed;
 }
 
-/* Floating quick action bar */
 .exp-actions {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.45rem;
   margin-top: auto;
-  padding-top: 0.4rem;
-  flex-wrap: wrap;
+  padding-top: 0.35rem;
 }
 
 .exp-action {
   min-width: 44px;
-  min-height: 48px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.55rem 0.9rem;
-  flex: 1 1 0;
+  padding: 0.5rem 0.75rem;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 600;
@@ -446,17 +427,26 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
   transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
+.exp-action--primary {
+  flex: 1 1 auto;
+  background: rgba(var(--accent-rgb, 201, 168, 124), 0.18);
+  border-color: rgba(var(--accent-rgb, 201, 168, 124), 0.55);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.exp-action--icon {
+  flex: 0 0 44px;
+  padding: 0;
+}
+
 .exp-action:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(var(--accent-rgb, 201, 168, 124), 0.5);
 }
 
-.exp-action:hover:not(:disabled) .admin-icon {
-  transform: scale(1.15);
-}
-
-.exp-action:active:not(:disabled) {
-  transform: scale(0.96);
+.exp-action--primary:hover:not(:disabled) {
+  background: rgba(var(--accent-rgb, 201, 168, 124), 0.28);
 }
 
 .exp-action:disabled {
@@ -464,22 +454,8 @@ const primaryLocale = computed(() => primaryExpLocale(props.exp))
   cursor: wait;
 }
 
-.exp-action:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.exp-action--primary {
-  background: rgba(var(--accent-rgb, 201, 168, 124), 0.18);
-  border-color: rgba(var(--accent-rgb, 201, 168, 124), 0.55);
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.exp-action--primary:hover:not(:disabled) {
-  background: rgba(var(--accent-rgb, 201, 168, 124), 0.28);
-}
-
+.exp-action:focus-visible,
+.exp-locale-pill:focus-visible,
 .exp-overlay-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

@@ -10,11 +10,19 @@
       <button
         type="button"
         class="price-mgr-publish"
-        :disabled="!hasChanges || publishing"
-        @click="publishAllPrices"
+        :disabled="!hasChanges || publishing || previewing"
+        @click="requestPreview"
       >
         <AdminIcon name="rocket" :size="15" />
-        <span>{{ publishing ? 'Publishing…' : `Publish ${changedCount || ''} Price Update${changedCount === 1 ? '' : 's'}` }}</span>
+        <span>
+          {{
+            previewing
+              ? 'Scanning…'
+              : publishing
+                ? 'Syncing…'
+                : `Review & Sync (${changedCount || 0})`
+          }}
+        </span>
       </button>
     </div>
 
@@ -44,6 +52,33 @@
       </div>
     </div>
 
+    <div v-if="previewData" class="price-preview-modal" role="region" aria-label="Price sync preview">
+      <div class="price-preview-head">
+        <strong>Atomic Sync Preview</strong>
+        <span>{{ previewData.summaryMessage }}</span>
+      </div>
+      <ul v-if="previewData.diffs.length > 0" class="price-diff-list">
+        <li v-for="d in previewData.diffs" :key="d.path">
+          <code dir="ltr">{{ d.path }}</code>
+          <span>— {{ d.details.join(', ') }}</span>
+        </li>
+      </ul>
+      <div class="price-preview-actions">
+        <button type="button" class="price-cancel-btn" :disabled="publishing" @click="previewData = null">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="price-mgr-publish"
+          :disabled="publishing || previewData.totalFiles === 0"
+          @click="confirmAtomicPublish"
+        >
+          <AdminIcon name="rocket" :size="15" />
+          <span>{{ publishing ? 'Committing…' : `Commit ${previewData.totalFiles} Files Atomically` }}</span>
+        </button>
+      </div>
+    </div>
+
     <p v-if="statusMessage" class="price-mgr-status" :class="{ 'price-mgr-status--err': isError }" role="status">
       {{ statusMessage }}
     </p>
@@ -61,8 +96,27 @@ const emit = defineEmits<{
   (e: 'published'): void
 }>()
 
+interface PreviewDiffItem {
+  path: string
+  kind: 'experience' | 'blog'
+  locale: string
+  slug: string
+  details: string[]
+}
+
+interface SyncPreviewData {
+  experienceFileCount: number
+  blogFileCount: number
+  blogCardsUpdatedCount: number
+  totalFiles: number
+  diffs: PreviewDiffItem[]
+  summaryMessage: string
+}
+
 const draftPrices = reactive<Record<string, number>>({})
+const previewing = ref(false)
 const publishing = ref(false)
+const previewData = ref<SyncPreviewData | null>(null)
 const statusMessage = ref<string | null>(null)
 const isError = ref(false)
 
@@ -98,70 +152,73 @@ const changedRows = computed(() =>
 const changedCount = computed(() => changedRows.value.length)
 const hasChanges = computed(() => changedCount.value > 0)
 
-async function publishAllPrices(): Promise<void> {
+async function requestPreview(): Promise<void> {
+  if (!hasChanges.value || previewing.value) return
+  previewing.value = true
+  statusMessage.value = null
+  isError.value = false
+  previewData.value = null
+
+  try {
+    const updates = changedRows.value.map((r) => ({
+      slug: r.slug,
+      price: Math.round(draftPrices[r.slug]),
+    }))
+    const res = await $fetch<{
+      success: boolean
+      data?: SyncPreviewData
+      error?: { message?: string }
+    }>('/api/admin/sync-prices', {
+      method: 'POST',
+      body: { updates, preview: true },
+    })
+    if (!res?.success || !res.data) {
+      throw new Error(res?.error?.message || 'Failed to compute price sync preview.')
+    }
+    previewData.value = res.data
+  } catch (err: unknown) {
+    isError.value = true
+    const wrapped = err as { data?: { error?: { message?: string } }; message?: string }
+    statusMessage.value = wrapped?.data?.error?.message || wrapped?.message || 'Preview failed.'
+  } finally {
+    previewing.value = false
+  }
+}
+
+async function confirmAtomicPublish(): Promise<void> {
   if (!hasChanges.value || publishing.value) return
   publishing.value = true
   statusMessage.value = null
   isError.value = false
 
   try {
-    const files: Array<{
-      locale: string
-      slug: string
-      type: 'experience'
-      metadata: Record<string, unknown>
-      rawContent: string
-      baseSha?: string
-    }> = []
-
-    for (const row of changedRows.value) {
-      const nextPrice = Math.round(draftPrices[row.slug])
-      for (const locale of ['en', 'fr', 'ar'] as const) {
-        const res = await $fetch<{
-          success: boolean
-          data?: { metadata: Record<string, unknown>; rawContent: string; sha?: string }
-        }>('/api/admin/article', {
-          query: { locale, slug: row.slug, type: 'experience' },
-        })
-        if (res?.success && res.data) {
-          files.push({
-            locale,
-            slug: row.slug,
-            type: 'experience',
-            metadata: { ...res.data.metadata, price: nextPrice },
-            rawContent: res.data.rawContent,
-            baseSha: res.data.sha,
-          })
-        }
-      }
-    }
-
-    if (files.length === 0) {
-      throw new Error('No localized experience files found to update.')
-    }
-
-    const publishRes = await $fetch<{
+    const updates = changedRows.value.map((r) => ({
+      slug: r.slug,
+      price: Math.round(draftPrices[r.slug]),
+    }))
+    const res = await $fetch<{
       success: boolean
-      data?: { commitHash: string; filesCommitted?: string[] }
+      data?: {
+        totalFiles: number
+        experienceFileCount: number
+        blogCardsUpdatedCount: number
+        commit?: { shortSha?: string }
+      }
       error?: { message?: string }
-    }>('/api/admin/publish', {
+    }>('/api/admin/sync-prices', {
       method: 'POST',
-      body: {
-        files,
-        commitNote: `Update experience prices (${changedRows.value.map((r) => `${r.slug}:${draftPrices[r.slug]}`).join(', ')})`,
-      },
+      body: { updates, preview: false },
     })
-
-    if (!publishRes?.success) {
-      throw new Error(publishRes?.error?.message || 'Atomic price publish failed.')
+    if (!res?.success || !res.data) {
+      throw new Error(res?.error?.message || 'Atomic price sync failed.')
     }
-
-    statusMessage.value = `Published ${files.length} localized files atomically (#${publishRes.data?.commitHash ?? 'ok'}).`
+    previewData.value = null
+    statusMessage.value = `Synced ${res.data.experienceFileCount} experience files + ${res.data.blogCardsUpdatedCount} blog cards atomically (#${res.data.commit?.shortSha ?? 'ok'}).`
     emit('published')
   } catch (err: unknown) {
     isError.value = true
     const wrapped = err as { data?: { error?: { message?: string } }; message?: string }
-    statusMessage.value = wrapped?.data?.error?.message || wrapped?.message || 'Price update failed.'
+    statusMessage.value = wrapped?.data?.error?.message || wrapped?.message || 'Price sync failed.'
   } finally {
     publishing.value = false
   }
@@ -307,5 +364,61 @@ async function publishAllPrices(): Promise<void> {
 
 .price-mgr-status--err {
   color: #fca5a5;
+}
+
+.price-preview-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 168, 124, 0.45);
+  background: rgba(201, 168, 124, 0.08);
+}
+
+.price-preview-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.price-preview-head strong {
+  color: var(--accent);
+}
+
+.price-diff-list {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  max-height: 170px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.price-diff-list code {
+  color: var(--text-primary);
+}
+
+.price-preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.price-cancel-btn {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 60px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  cursor: pointer;
 }
 </style>

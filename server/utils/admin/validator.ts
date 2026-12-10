@@ -6,7 +6,7 @@ export interface ValidationResult {
   warnings: string[]
 }
 
-const SLUG_PATTERN = /^[a-z0-9-]+$/
+const SLUG_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const TITLE_MIN = 40
 const TITLE_MAX = 60
@@ -26,11 +26,16 @@ function isRealCalendarDate(date: string): boolean {
 }
 
 function isValidImageRef(value: string): boolean {
-  return (
+  if (
     value.startsWith('/images/blog/') ||
     value.startsWith('/images/experiences/') ||
+    value.startsWith('/images/shop/') ||
     value.startsWith('https://res.cloudinary.com/')
-  )
+  ) {
+    return true
+  }
+  // Support existing legacy HTTPS image URLs (e.g., older migrated posts).
+  return /^https:\/\/[^\s"'<>]+\.(?:webp|jpe?g|png|avif)(?:\?[^\s"'<>]*)?$/i.test(value)
 }
 
 function isPositivePrice(value: unknown): boolean {
@@ -80,7 +85,9 @@ export function validateArticlePayload(
   }
 
   if (typeof slug !== 'string' || !SLUG_PATTERN.test(slug)) {
-    errors.push('slug: must be lowercase alphanumeric with hyphens only (^[a-z0-9-]+$).')
+    errors.push('slug: must be alphanumeric with hyphens or underscores only.')
+  } else if (slug !== slug.toLowerCase()) {
+    warnings.push('slug uses uppercase letters (prefer lowercase kebab-case for new pages).')
   }
 
   if (metadata == null || typeof metadata !== 'object' || Array.isArray(metadata)) {
@@ -115,7 +122,7 @@ export function validateArticlePayload(
     errors.push('image: string, required.')
   } else if (!isValidImageRef(meta.image)) {
     errors.push(
-      'image: must start with /images/blog/, /images/experiences/ or https://res.cloudinary.com/.'
+      'image: must start with /images/blog/, /images/experiences/, /images/shop/ or https://res.cloudinary.com/.'
     )
   }
 
@@ -137,7 +144,7 @@ export function validateArticlePayload(
       for (const g of meta.gallery) {
         if (!isValidImageRef(g as string)) {
           errors.push(
-            'gallery: every entry must start with /images/blog/, /images/experiences/ or https://res.cloudinary.com/.'
+            'gallery: every entry must start with /images/blog/, /images/experiences/, /images/shop/ or https://res.cloudinary.com/.'
           )
           break
         }
@@ -176,14 +183,45 @@ export function validateArticlePayload(
     }
   }
 
+  // ---- Optional SEO / AEO / GEO metadata shared across blog & experiences ----
+  if (meta.focusKeyword !== undefined && typeof meta.focusKeyword !== 'string') {
+    errors.push('focusKeyword: must be a string.')
+  }
+  if (meta.quickAnswer !== undefined && typeof meta.quickAnswer !== 'string') {
+    errors.push('quickAnswer: must be a string.')
+  }
+  if (meta.noindex !== undefined && typeof meta.noindex !== 'boolean') {
+    errors.push('noindex: must be a boolean.')
+  }
+  if (meta.faqs !== undefined) {
+    if (!Array.isArray(meta.faqs)) {
+      errors.push('faqs: must be an array of { q, a } objects.')
+    } else {
+      for (let i = 0; i < meta.faqs.length; i++) {
+        const entry = meta.faqs[i] as Record<string, unknown> | null
+        if (
+          !entry ||
+          typeof entry !== 'object' ||
+          typeof entry.q !== 'string' ||
+          entry.q.trim() === '' ||
+          typeof entry.a !== 'string' ||
+          entry.a.trim() === ''
+        ) {
+          errors.push(`faqs[${i}]: each FAQ item must have non-empty "q" and "a" strings.`)
+          break
+        }
+      }
+    }
+  }
+
   const expectedLoc = `/${locale}/${routeSegment}/${slug}`
   const sitemap = meta.sitemap as Record<string, unknown> | undefined
-  if (
-    sitemap == null ||
-    typeof sitemap !== 'object' ||
-    (sitemap as Record<string, unknown>).loc !== expectedLoc
-  ) {
-    errors.push(`sitemap.loc: must strictly match ${expectedLoc}.`)
+  const rawLoc =
+    sitemap != null && typeof sitemap === 'object'
+      ? String((sitemap as Record<string, unknown>).loc ?? '')
+      : ''
+  if (!rawLoc || rawLoc.toLowerCase() !== expectedLoc.toLowerCase()) {
+    errors.push(`sitemap.loc: must match ${expectedLoc}.`)
   }
 
   if (typeof rawContent !== 'string' || rawContent.trim() === '') {

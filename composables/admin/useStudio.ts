@@ -56,6 +56,7 @@ export function useStudio() {
   const saveWarnings = ref<string[]>([])
   const initialContentHash = ref<string>('')
   const savedFlash = ref<boolean>(false)
+  const syncSharedLocales = ref<boolean>(false)
 
   let flashTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -116,6 +117,7 @@ export function useStudio() {
       activeLocale.value = locale
       activeSlug.value = slug
       activeType.value = contentType
+      syncSharedLocales.value = contentType === 'experience'
       initialContentHash.value = hashSnapshot(snapshotOf())
       saveStatus.value = 'saved'
       errorMessage.value = null
@@ -154,6 +156,7 @@ export function useStudio() {
           type: activeType.value,
           metadata: currentArticle.value.metadata,
           rawContent: currentArticle.value.rawContent,
+          syncSharedLocales: syncSharedLocales.value,
         },
       })
       saveWarnings.value = Array.isArray(res?.data?.warnings) ? res.data.warnings : []
@@ -208,20 +211,38 @@ export function useStudio() {
     locale: StudioLocale,
     title: string,
     slug: string,
-    contentType: StudioContentType = 'blog'
+    contentType: StudioContentType = 'blog',
+    seedMetadata?: Record<string, unknown>
   ): Promise<void> {
     const cleanTitle = title.trim()
     const skeleton = DRAFT_SKELETON[locale]
     const segment = routeSegmentForType(contentType)
+    const baseMeta: Record<string, unknown> = {
+      title: cleanTitle,
+      description: '',
+      image:
+        typeof seedMetadata?.image === 'string' && seedMetadata.image
+          ? seedMetadata.image
+          : '/images/blog/default.webp',
+      author:
+        typeof seedMetadata?.author === 'string' && seedMetadata.author
+          ? seedMetadata.author
+          : 'Agadir Berber Team',
+      date:
+        typeof seedMetadata?.date === 'string' && seedMetadata.date
+          ? seedMetadata.date
+          : new Date().toISOString().slice(0, 10),
+      sitemap: { loc: `/${locale}/${segment}/${slug}` },
+    }
+    for (const sharedKey of ['category', 'featured', 'price', 'duration', 'gallery', 'focusKeyword', 'noindex'] as const) {
+      if (seedMetadata?.[sharedKey] !== undefined) {
+        baseMeta[sharedKey] = Array.isArray(seedMetadata[sharedKey])
+          ? [...(seedMetadata[sharedKey] as unknown[])]
+          : seedMetadata[sharedKey]
+      }
+    }
     currentArticle.value = {
-      metadata: {
-        title: cleanTitle,
-        description: '',
-        image: '/images/blog/default.webp',
-        author: 'Agadir Berber Team',
-        date: new Date().toISOString().slice(0, 10),
-        sitemap: { loc: `/${locale}/${segment}/${slug}` },
-      },
+      metadata: baseMeta,
       rawContent: [
         ':trust-badges',
         '',
@@ -239,6 +260,7 @@ export function useStudio() {
     activeLocale.value = locale
     activeSlug.value = slug
     activeType.value = contentType
+    syncSharedLocales.value = contentType === 'experience'
     saveStatus.value = 'dirty'
     errorMessage.value = null
     saveWarnings.value = []
@@ -282,6 +304,7 @@ export function useStudio() {
     saveWarnings,
     initialContentHash,
     savedFlash,
+    syncSharedLocales,
     fetchArticles,
     loadArticle,
     saveCurrentArticle,

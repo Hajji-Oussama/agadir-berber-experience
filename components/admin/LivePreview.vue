@@ -18,6 +18,11 @@
 
     <div class="preview-body">
       <AdminPreviewHero :metadata="metadata" :locale="locale" />
+      <QuickAnswer
+        v-if="typeof metadata?.quickAnswer === 'string' && metadata.quickAnswer.trim()"
+        :title="String(metadata?.title ?? '')"
+        :answer="metadata.quickAnswer"
+      />
       <MDCRenderer
         v-if="renderBody"
         :body="renderBody"

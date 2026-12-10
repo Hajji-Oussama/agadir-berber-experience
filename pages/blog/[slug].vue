@@ -76,7 +76,9 @@ const { data: recentArticles } = await useAsyncData(
           .find(),
       { context: 'BlogArticlePage', fnName: 'fetchRecentArticles', fallback: [] },
     )
-    return data ?? []
+    return (data ?? []).filter(
+      (item) => (item as { noindex?: unknown }).noindex !== true && (item as { noindex?: unknown }).noindex !== 'true'
+    )
   },
 )
 
@@ -86,6 +88,10 @@ useSeoMeta({
   ogTitle: () => article.value?.title ?? 'Article',
   ogDescription: () => article.value?.description ?? '',
   ogImage: () => article.value?.image ?? '',
+  robots: () =>
+    article.value?.noindex === true || article.value?.noindex === 'true'
+      ? 'noindex, nofollow'
+      : undefined,
   twitterCard: 'summary_large_image',
 })
 
@@ -199,6 +205,11 @@ const formatDate = (date: string): string => {
         </aside>
 
         <article class="article-content">
+          <ContentQuickAnswer
+            v-if="article.quickAnswer"
+            :title="article.title"
+            :answer="String(article.quickAnswer)"
+          />
           <ContentRenderer :value="article" :components="mdcComponents" />
         </article>
       </div>

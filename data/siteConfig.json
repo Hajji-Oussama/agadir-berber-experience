@@ -1,4 +1,14 @@
 {
+  "brandName": "Agadir Berber Experience",
+  "phone": "+212615884469",
+  "address": "Kasbat Souss, Bensergaw, Agadir 80000, Morocco",
+  "whatsappGreeting": "Hello! I would like to book an Agadir experience.",
+  "pickupAreas": [
+    "Agadir",
+    "Anza",
+    "Tamraght",
+    "Taghazout"
+  ],
   "whatsapp": {
     "number": "+212615884469"
   },
