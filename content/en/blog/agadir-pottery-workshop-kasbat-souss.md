@@ -1,7 +1,7 @@
 ---
 title: "Agadir Pottery Workshop: Craft at Kasbat Souss"
 description: "Join an authentic pottery art class in Agadir's Kasbat Souss. Spend 2 hours with master artisans, sculpt your own ceramic souvenir, and take it home."
-category: "food-culture"
+category: "art"
 image: "/images/experiences/whats-app-image-2026-10-30-at-4-10-04-am-1.webp"
 author: "Agadir Berber Experience"
 date: "2026-10-31"
