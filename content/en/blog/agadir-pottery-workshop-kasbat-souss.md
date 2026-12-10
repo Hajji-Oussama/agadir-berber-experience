@@ -8,6 +8,8 @@ date: "2026-10-31"
 sitemap:
   loc: "/en/blog/agadir-pottery-workshop-kasbat-souss"
 ---
+![whats-app-image-2026-12-10-at-16-51-21-2.webp](/images/experiences/whats-app-image-2026-12-10-at-16-51-21-2.webp)
+
 ## Agadir Pottery Workshop: Discover Moroccan Culture & Create Your Own Masterpiece
 
 :social-embed{platform="instagram" id="DaX04hIsX87"}
