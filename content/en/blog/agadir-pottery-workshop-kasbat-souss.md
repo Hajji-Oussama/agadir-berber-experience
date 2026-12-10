@@ -130,7 +130,7 @@ Make your stay in Morocco unforgettable by combining authentic cultural experien
 Spend your morning exploring the coastal dunes on a [Sunset Quad Biking Adventure](/en/experiences/quad-biking), enjoy a traditional Moroccan BBQ, and immerse yourself in the art of pottery at Kasbat Souss.
 
 Discover Moroccan culture, create your own masterpiece, and take home memories that will last a lifetime.
-```
+
 
 
 This is how you travel with intention. This is how you leave Agadir with a piece of it that you literally shaped with your own two hands.
