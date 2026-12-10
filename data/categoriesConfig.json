@@ -31,6 +31,14 @@
         "fr": "Désert & Aventures",
         "ar": "الصحراء والمغامرات"
       }
+    },
+    {
+      "slug": "art",
+      "labels": {
+        "en": "art",
+        "fr": "art",
+        "ar": "فن"
+      }
     }
   ],
   "experiences": [
