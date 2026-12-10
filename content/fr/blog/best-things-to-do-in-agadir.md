@@ -1,15 +1,14 @@
 ---
 title: "Le Guide Ultime : 10 Meilleures Choses à Faire à Agadir en 2026"
 description: "Découvrez les expériences les plus authentiques d'Agadir, du quad dans le désert aux plages cachées. Un guide d'initiés par des guides locaux."
+category: "guides"
+featured: true
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg"
 author: "Agadir Berber Team"
 date: "2026-08-18"
 sitemap:
-  loc: /fr/blog/best-things-to-do-in-agadir
-category: "guides"
-featured: true
+  loc: "/fr/blog/best-things-to-do-in-agadir"
 ---
-
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782839072/WhatsApp_Image_2026-06-29_at_3.27.59_PM_aranet.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095125/WhatsApp_Image_2026-06-29_at_3.27.56_PM_m7a9zv.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
 
 
@@ -106,7 +105,7 @@ Un cours de cuisine à Agadir n'est pas une démonstration où l'on regarde. C'e
 
 :booking-card{title="Cours de Cuisine Marocaine" price="350 MAD" link="/fr/experiences/cooking-class"}
 
-:booking-card{title="Atelier de Poterie" price="250 MAD" link="/fr/experiences/pottery-workshop"}
+:booking-card{title="Atelier de Poterie" price="300 MAD" link="/fr/experiences/pottery-workshop"}
 
 ## 8. Surf à Taghazout
 

@@ -1,15 +1,14 @@
 ---
 title: "Que NE PAS Faire à Agadir 2026: 10 Pièges Touristes, Erreurs"
 description: "Guide local sans filtre pour Agadir : arnaques de taxis, commissions d'hôtels, faux argan, et comment réserver vos activités au juste prix sans intermédiaire."
+category: "travel-tips"
+featured: true
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782839072/WhatsApp_Image_2026-06-29_at_3.27.59_PM_aranet.jpg"
 author: "Agadir Berber Team"
 date: "2026-09-10"
 sitemap:
   loc: "/fr/blog/what-not-to-do-in-agadir-2026"
-category: "travel-tips"
-featured: true
 ---
-
 :trust-badges
 
 Agadir est une ville merveilleuse, lumineuse et accueillante, mais soyons parfaitement honnêtes dès les premières lignes : le touriste inexpérimenté qui débarque sur la corniche ou dans les souks sans préparation paie souvent **trois fois le prix réel** pour la même expérience. Ce n'est pas parce que la vie est chère ici, mais parce qu'une chaîne entière d'intermédiaires, de rabatteurs de plage et de bureaux d'hôtels s'interpose entre vous et le juste prix.
@@ -108,7 +107,7 @@ La corniche est bordée de restaurants "touristiques" affichant leurs menus en s
 
 Ce ne sont pas de simples "activités supplémentaires", c'est le véritable Agadir : apprendre quelque chose au lieu de se contenter de l'observer derrière une vitrine.
 
-:booking-card{title="Atelier d'Initiation à la Poterie Berbère" price="250 MAD" link="/fr/experiences/pottery-workshop"}
+:booking-card{title="Atelier d'Initiation à la Poterie Berbère" price="300 MAD" link="/fr/experiences/pottery-workshop"}
 
 :booking-card{title="Cours de Cuisine Marocaine & Souk El Had" price="350 MAD" link="/fr/experiences/cooking-class"}
 

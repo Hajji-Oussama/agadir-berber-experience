@@ -1,15 +1,14 @@
 ---
 title: "الدليل الشامل: 10 أجمل الأشياء للقيام بها في أكادير 2026"
 description: "اكتشف أجمل التجارب الأصيلة في أكادير، من الكواد في الصحراء إلى الشواطئ المخفية. دليل من الداخل بإشراف مرشدين محليين."
+category: "guides"
+featured: true
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg"
 author: "فريق تجربة أكادير الأمازيغية"
 date: "2026-08-18"
 sitemap:
-  loc: /ar/blog/best-things-to-do-in-agadir
-category: "guides"
-featured: true
+  loc: "/ar/blog/best-things-to-do-in-agadir"
 ---
-
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782839072/WhatsApp_Image_2026-06-29_at_3.27.59_PM_aranet.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095125/WhatsApp_Image_2026-06-29_at_3.27.56_PM_m7a9zv.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
 
 
@@ -104,7 +103,7 @@ featured: true
 
 :booking-card{title="ورشة الطبخ المغربي" price="350 درهم" link="/ar/experiences/cooking-class"}
 
-:booking-card{title="ورشة الفخار" price="250 درهم" link="/ar/experiences/pottery-workshop"}
+:booking-card{title="ورشة الفخار" price="300 MAD" link="/ar/experiences/pottery-workshop"}
 
 ## 8. سيرف في تغازوت
 

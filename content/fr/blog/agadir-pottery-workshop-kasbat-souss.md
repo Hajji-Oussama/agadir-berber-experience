@@ -1,12 +1,12 @@
 ---
 title: "Atelier de Poterie à Agadir : Créez Votre Chef-d'Œuvre à Kasbat Souss"
 description: "Rejoignez un cours de poterie authentique à Kasbat Souss, Agadir. Passez 2h avec des maîtres artisans, sculptez votre souvenir en céramique et ramenez-le.\n"
+category: "food-culture"
 image: "/images/experiences/whats-app-image-2026-10-30-at-4-10-04-am-1.webp"
 author: "Agadir Berber Team"
 date: "2026-10-31"
 sitemap:
   loc: "/fr/blog/agadir-pottery-workshop-kasbat-souss"
-category: "food-culture"
 ---
 ## Atelier de Poterie à Agadir : Créez Votre Chef-d'Œuvre à Kasbat Souss
 :social-embed{platform="instagram" id="DaX04hIsX87"}
@@ -65,7 +65,7 @@ La transparence est la clé. Voici exactement ce que vous obtenez lorsque vous r
 | **Souvenir** | Votre propre pièce en céramique sculptée sur mesure |
 | **Transport** | Transfert hôtelier gratuit depuis Agadir & Taghazout |
 
-:booking-card{title="Atelier de Poterie Amazighe" price="250 MAD" link="/fr/experiences/pottery-workshop"}
+:booking-card{title="Atelier de Poterie Amazighe" price="300 MAD" link="/fr/experiences/pottery-workshop"}
 
 ## Parfait pour les Familles et les Groupes Créatifs
 

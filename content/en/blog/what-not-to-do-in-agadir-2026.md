@@ -1,15 +1,14 @@
 ---
 title: "What NOT to Do in Agadir (2026): 10 Tourist Traps & Mistakes to Avoid"
 description: "Brutally honest local guide to Agadir: taxi meter games, hotel lobby markups, fake street argan oil, and how to book real adventures at fixed prices."
+category: "travel-tips"
+featured: true
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"
 author: "Agadir Berber Team"
 date: "2026-09-10"
 sitemap:
   loc: "/en/blog/what-not-to-do-in-agadir-2026"
-category: "travel-tips"
-featured: true
 ---
-
 :trust-badges
 
 Let’s cut the waffle and get straight to the unvarnished truth: Agadir is a brilliant, sun-drenched, wildly welcoming city, but it will absolutely fleece you if you don’t know how the local game is played. We aren't talking about violent crime or dangerous streets—Agadir is remarkably safe. We are talking about the "middleman economy." 
@@ -112,7 +111,7 @@ The Agadir corniche is lined with multi-lingual tourist restaurants serving micr
 
 Contrast that with actually rolling up your sleeves and getting your hands dirty. Imagine sitting at a traditional kick-wheel in Kasbat Souss, learning to centre clay with an Amazigh master potter, and taking home the bowl you shaped yourself. Or navigating the chaotic, fragrant aisles of Souk El Had to buy your own spices, before heading to a real kitchen to cook a proper, slow-simmered tagine from scratch. This isn't just "an activity"; it's the cultural immersion you flew to Morocco to find.
 
-:booking-card{title="Amazigh Pottery Workshop" price="250 MAD" link="/en/experiences/pottery-workshop"}
+:booking-card{title="Amazigh Pottery Workshop" price="300 MAD" link="/en/experiences/pottery-workshop"}
 
 :booking-card{title="Moroccan Cooking Masterclass & Souk Visit" price="350 MAD" link="/en/experiences/cooking-class"}
 

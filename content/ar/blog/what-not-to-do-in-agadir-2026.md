@@ -1,15 +1,14 @@
 ---
 title: "ما لا يجب فعله في أكادير (2026): 10 أفخاخ سياحية وأخطاء شائعة تجنب الوقوع فيها"
 description: "دليل محلي يكشف حقيقة فخاخ الأسعار في أكادير: احتيال التاكسي، عمولات الفنادق، أركان الشوارع المغشوش، وكيف تخطط لرحلتك بذكاء وتوفر أموالك."
+category: "travel-tips"
+featured: true
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782839072/WhatsApp_Image_2026-06-29_at_3.27.59_PM_aranet.jpg"
 author: "فريق تجربة أكادير الأمازيغية"
 date: "2026-09-10"
 sitemap:
-  loc: /ar/blog/what-not-to-do-in-agadir-2026
-category: "travel-tips"
-featured: true
+  loc: "/ar/blog/what-not-to-do-in-agadir-2026"
 ---
-
 :trust-badges
 
 أكادير لا تسرقك… لكن لنكن صريحين من السطر الأول: السائح قليل الخبرة في أكادير وتغازوت يدفع في كثير من الأحيان **ثلاثة أضعاف السعر الحقيقي** للتجربة نفسها. ليس لأن الأسعار هنا مرتفعة، بل لأن سلسلة كاملة من الوسطاء والسماسرة و"مستشاري" مكاتب الاستقبال تقف بينه وبين السعر العادل.
@@ -108,7 +107,7 @@ featured: true
 
 هذه ليست "أنشطة إضافية"، هذه هي أكادير الحقيقية: تعلّم شيئاً بدل أن تكتفي بمشاهدته من خلف زجاج.
 
-:booking-card{title="ورشة تعليم الفخار الأمازيغي" price="250 MAD" link="/ar/experiences/pottery-workshop"}
+:booking-card{title="ورشة تعليم الفخار الأمازيغي" price="300 MAD" link="/ar/experiences/pottery-workshop"}
 
 :booking-card{title="ورشة الطبخ المغربي وسوق الأحد" price="350 MAD" link="/ar/experiences/cooking-class"}
 

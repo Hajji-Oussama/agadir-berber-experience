@@ -2,13 +2,12 @@
 title: "Pottery Workshop"
 description: "Modelez votre propre chef-d'œuvre marocain avec des artisans locaux à Kasbat Souss — argile, techniques ancestrales, thé et barbecue."
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png"
-price: "250"
+price: 300
 duration: "2 heures"
 category: "cultural"
 sitemap:
   loc: "/fr/experiences/pottery-workshop"
 ---
-
 :trust-badges
 
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782845437/40f1c7d1-7c38-4087-b2d1-e59322322d92_ntrzfd.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782846124/e5c7404f-38aa-4925-9285-31548523e248.png"]'}
@@ -28,7 +27,7 @@ C'est plus lent, plus calme et plus personnel que n'importe quel arrêt touristi
 | **Durée** | 2 heures (festin inclus) |
 | **Lieu** | Complexe artisanal Kasbat Souss, Agadir |
 | **Difficulté** | Facile — tous âges |
-| **Prix** | 250 MAD par personne |
+| **Prix** | 300 MAD par personne |
 | **Transfert** | Point de rendez-vous à Kasbat Souss |
 | **Restauration** | Thé à la menthe & barbecue inclus |
 
@@ -96,6 +95,6 @@ Nous la cuisons et l'émaillons pour vous ; elle est prête à récupérer lors 
 **Combien de temps dure l'expérience ?**
 Environ 2 heures, thé à la menthe et barbecue compris. Un après-midi relaxant, idéal après une matinée à la plage.
 
-:booking-card{title="Atelier de Poterie" price="250 MAD" link="/fr/experiences/pottery-workshop"}
+:booking-card{title="Atelier de Poterie" price="300 MAD" link="/fr/experiences/pottery-workshop"}
 
 :share-buttons

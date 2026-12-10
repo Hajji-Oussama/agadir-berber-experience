@@ -2,7 +2,7 @@
 title: "Pottery Workshop"
 description: "Shape your own Moroccan masterpiece with skilled artisans at Kasbat Souss — clay, centuries-old techniques, mint tea and a BBQ."
 image: "/images/experiences/whats-app-image-2026-10-30-at-4-10-04-am-1.webp"
-price: "250"
+price: 300
 duration: "2 hours"
 category: "cultural"
 sitemap:
@@ -27,7 +27,7 @@ It's slower, quieter and more personal than any sightseeing stop. You'll create 
 | **Duration** | 2 hours (including feast) |
 | **Location** | Kasbat Souss artisan complex, Agadir |
 | **Difficulty** | Easy — suitable for all ages |
-| **Price** | 250 MAD per person |
+| **Price** | 300 MAD per person |
 | **Pickup** | Meeting point at Kasbat Souss |
 | **Food & Drinks** | Mint tea & BBQ feast included |
 
@@ -96,6 +96,6 @@ We fire and glaze it for you, and it's ready to collect the same visit. It's a g
 **How long does the whole experience take?**
 About 2 hours, including the mint tea and BBQ feast. It's a relaxing half-afternoon, perfect to pair with a morning at the beach.
 
-:booking-card{title="Pottery Workshop" price="250 MAD" link="/en/experiences/pottery-workshop"}
+:booking-card{title="Pottery Workshop" price="300 MAD" link="/en/experiences/pottery-workshop"}
 
 :share-buttons

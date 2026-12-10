@@ -2,13 +2,12 @@
 title: "ورشة الفخار"
 description: "شكل تحفتك المغربية بيديك مع حرفيين محليين في قصبة سوس — طين، تقنيات عريقة، شاي بالنعناع ومشاوي."
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png"
-price: "250"
+price: 300
 duration: "ساعتان"
 category: "cultural"
 sitemap:
   loc: "/ar/experiences/pottery-workshop"
 ---
-
 :trust-badges
 
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782845437/40f1c7d1-7c38-4087-b2d1-e59322322d92_ntrzfd.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782846124/e5c7404f-38aa-4925-9285-31548523e248.png"]'}
@@ -28,7 +27,7 @@ sitemap:
 | **المدة** | ساعتان (الوليمة مشمولة) |
 | **الموقع** | المجمع الحرفي قصبة سوس، أكادير |
 | **الصعوبة** | سهلة — مناسبة لجميع الأعمار |
-| **الثمن** | 250 درهم للشخص |
+| **الثمن** | 300 درهم للشخص |
 | **النقل** | نقطة لقاء في قصبة سوس |
 | **الطعام والشراب** | شاي بالنعناع ومشاوي مشمولان |
 
@@ -96,6 +95,6 @@ sitemap:
 **شحال من وقت تستغرق التجربة؟**
 حوالي ساعتين، بما في ذلك الشاي والمشاوي. عصرية مريحة، مثالية بعد صباح على الشاطئ.
 
-:booking-card{title="ورشة الفخار" price="250 درهم" link="/ar/experiences/pottery-workshop"}
+:booking-card{title="ورشة الفخار" price="300 MAD" link="/ar/experiences/pottery-workshop"}
 
 :share-buttons

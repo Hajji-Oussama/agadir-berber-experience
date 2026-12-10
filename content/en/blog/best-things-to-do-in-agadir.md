@@ -1,15 +1,14 @@
 ---
 title: "The Ultimate Guide: 10 Best Things to Do in Agadir in 2026"
 description: "Discover the most authentic experiences in Agadir, from thrilling desert quad biking to hidden local beaches. An insider's guide by local guides."
+category: "guides"
+featured: true
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg"
 author: "Agadir Berber Team"
 date: "2026-08-18"
 sitemap:
-  loc: /en/blog/best-things-to-do-in-agadir
-category: "guides"
-featured: true
+  loc: "/en/blog/best-things-to-do-in-agadir"
 ---
-
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782839072/WhatsApp_Image_2026-06-29_at_3.27.59_PM_aranet.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095125/WhatsApp_Image_2026-06-29_at_3.27.56_PM_m7a9zv.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
 
 
@@ -130,7 +129,7 @@ The teachers are real home cooks, not actors in a kitchen set. The food at the e
 
 :booking-card{title="Cooking Masterclass" price="350 MAD" link="/en/experiences/cooking-class"}
 
-:booking-card{title="Pottery Workshop" price="250 MAD" link="/en/experiences/pottery-workshop"}
+:booking-card{title="Pottery Workshop" price="300 MAD" link="/en/experiences/pottery-workshop"}
 
 ## 8. Surf and Unwind in Taghazout
 

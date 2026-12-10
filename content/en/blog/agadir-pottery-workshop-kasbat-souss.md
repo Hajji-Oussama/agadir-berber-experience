@@ -79,7 +79,7 @@ Choose the experience that suits you best and discover the beauty of Moroccan cr
 
 :booking-card{title="Pottery Discovery Experience" price="300 DH" link="/en/experiences/pottery-workshop"}
 
-:booking-card{title="Pottery & Painting Experience" price="550 DH" link="/en/experiences/pottery-workshop"}
+:booking-card{title="Pottery & Painting Experience" price="300 MAD" link="/en/experiences/pottery-workshop"}
 
 ## Perfect for Families, Couples & Groups
 
