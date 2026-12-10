@@ -1,7 +1,7 @@
 ---
 title: "ورشة الفخار"
 description: "شكل تحفتك المغربية بيديك مع حرفيين محليين في قصبة سوس — طين، تقنيات عريقة، شاي بالنعناع ومشاوي."
-image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png"
+image: "/images/experiences/whats-app-image-2026-10-30-at-4-10-04-am-1.webp"
 price: 300
 duration: "ساعتان"
 category: "cultural"
