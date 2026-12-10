@@ -8,7 +8,7 @@
   },
   "symbols": {
     "MAD": "MAD",
-    "EUR": "\u20AC",
+    "EUR": "€",
     "USD": "$"
   }
 }
