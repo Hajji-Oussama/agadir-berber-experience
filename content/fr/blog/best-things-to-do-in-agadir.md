@@ -82,7 +82,7 @@ La balade à dos de chameau a une réputation d'« activité touristique ». Par
 - Prix : **300 MAD**
 - Parfait en famille — rythme lent, animaux doux
 
-:booking-card{title="Balade à Dos de Chameau & BBQ" price="300 MAD" link="/fr/experiences/camel-trekking"}
+:booking-card{title="Balade à Dos de Chameau & BBQ" price="350 MAD" link="/fr/experiences/camel-trekking"}
 
 ## 6. Sortie Buggy Hors Route
 

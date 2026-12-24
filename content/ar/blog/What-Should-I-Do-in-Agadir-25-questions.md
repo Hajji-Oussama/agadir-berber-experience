@@ -1,14 +1,13 @@
 ---
 title: "ماذا أفعل في أكادير؟ 25 سؤالاً يطرحها المسافرون قبل الزيارة (دليل 2026)"
 description: "إجابات صادقة وواضحة على أكثر 25 سؤالاً نسمعها عن أكادير، من أسعار جولات الكواد إلى كيفية تجنب الفخاخ السياحية. دليل مكتوب بواسطة مرشدين محليين يعيشون هنا فعلياً."
+category: "travel-tips"
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg"
 author: "فريق أكادير بربر"
 date: "2026-08-21"
 sitemap:
-  loc: /ar/blog/what-should-i-do-in-agadir-25-questions
-category: "travel-tips"
+  loc: "/ar/blog/what-should-i-do-in-agadir-25-questions"
 ---
-
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782839072/WhatsApp_Image_2026-06-29_at_3.27.59_PM_aranet.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095125/WhatsApp_Image_2026-06-29_at_3.27.56_PM_m7a9zv.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
 
 :trust-badges
@@ -191,7 +190,7 @@ category: "travel-tips"
 
 **الحقيقة:** إذا كنت تبحث عن الأدرينالين، احجز جولة الكواد. إذا كنت تبحث عن شيء أبطأ، وأكثر جمالاً للصور، وهادئ بشكل مدهش، احجز جولة ركوب الجمال.
 
-:booking-card{title="جولة ركوب الجمال التقليدية مع شواء" price="300 درهم" link="/ar/experiences/camel-trekking"}
+:booking-card{title="جولة ركوب الجمال التقليدية مع شواء" price="350 MAD" link="/ar/experiences/camel-trekking"}
 
 ---
 

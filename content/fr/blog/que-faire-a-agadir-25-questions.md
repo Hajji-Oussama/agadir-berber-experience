@@ -1,14 +1,13 @@
 ---
 title: "Que Faire à Agadir ? 25 Questions que les Voyageurs Posent Avant de Visiter"
 description: "Réponses honnêtes aux 25 questions qu'on nous pose le plus sur Agadir — des prix du quad aux arnaques à éviter. Écrit par des guides locaux qui vivent vraiment ici."
+category: "travel-tips"
 image: "https://i.pinimg.com/736x/25/3e/86/253e86f56e7aa8b50ac55d257bcb2f54.jpg"
 author: "Équipe Agadir Berber"
 date: "2026-08-21"
 sitemap:
-  loc: /fr/blog/que-faire-a-agadir-25-questions
-category: "travel-tips"
+  loc: "/fr/blog/que-faire-a-agadir-25-questions"
 ---
-
 :image-gallery{:images='["https://i.pinimg.com/736x/01/21/84/012184221f7770a412a243251d2a8829.jpg" , "https://i.pinimg.com/1200x/69/83/f7/6983f78c323ef3527a289ce0be003e3d.jpg" , "https://i.pinimg.com/736x/aa/9c/df/aa9cdfd0e9b5f1225545cf6c862bfce4.jpg" , "https://i.pinimg.com/736x/40/6e/98/406e98f57f164b4075c1ce597940a04c.jpg"]'}
 
 :trust-badges
@@ -200,7 +199,7 @@ Les chameaux sont doux, patients, et franchement un peu dramatiques pour se leve
 
 **La vérité :** Si vous cherchez de l'adrénaline, réservez le quad. Si vous cherchez quelque chose de plus lent, plus photogénique, et bizarrement paisible, réservez la randonnée chameau.
 
-:booking-card{title="Randonnée Traditionnelle à Chameau & BBQ" price="300 MAD" link="/fr/experiences/camel-trekking"}
+:booking-card{title="Randonnée Traditionnelle à Chameau & BBQ" price="350 MAD" link="/fr/experiences/camel-trekking"}
 
 ---
 

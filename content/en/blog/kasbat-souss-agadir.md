@@ -1,14 +1,13 @@
 ---
 title: "Kasbat Souss Agadir: The Ultimate Guide to the Artisanal Berber Complex"
 description: "Discover Kasbat Souss in Agadir: authentic Amazigh craftsmanship, traditional workshops, history, and local mint tea experiences."
+category: "guides"
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png"
 author: "Agadir Berber Team"
 date: "2026-08-19"
 sitemap:
-  loc: /en/blog/kasbat-souss-agadir
-category: "guides"
+  loc: "/en/blog/kasbat-souss-agadir"
 ---
-
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782839072/WhatsApp_Image_2026-06-29_at_3.27.59_PM_aranet.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095125/WhatsApp_Image_2026-06-29_at_3.27.56_PM_m7a9zv.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
 
 
@@ -61,7 +60,7 @@ We'd love to host you. Here are two of our most popular experiences:
 
 :booking-card{title="Quad Biking Adventure" price="400 MAD" link="/en/experiences/quad-biking"}
 
-:booking-card{title="Traditional Camel Trek & BBQ" price="300 MAD" link="/en/experiences/camel-trekking"}
+:booking-card{title="Traditional Camel Trek & BBQ" price="350 MAD" link="/en/experiences/camel-trekking"}
 
 ## Frequently Asked Questions
 

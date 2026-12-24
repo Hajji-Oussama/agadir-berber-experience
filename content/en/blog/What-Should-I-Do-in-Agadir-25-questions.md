@@ -1,14 +1,13 @@
 ---
 title: "What Should I Do in Agadir? 25 Questions Travelers Ask Before Visiting"
 description: "Honest answers to the 25 questions we get asked most about Agadir — from quad biking prices to avoiding tourist traps. Written by local guides who actually live here."
+category: "travel-tips"
 image: "https://i.pinimg.com/736x/25/3e/86/253e86f56e7aa8b50ac55d257bcb2f54.jpg"
 author: "Agadir Berber Team"
 date: "2026-08-21"
 sitemap:
-  loc: /en/blog/what-should-i-do-in-agadir-25-questions
-category: "travel-tips"
+  loc: "/en/blog/what-should-i-do-in-agadir-25-questions"
 ---
-
 :image-gallery{:images='["https://i.pinimg.com/736x/01/21/84/012184221f7770a412a243251d2a8829.jpg" , "https://i.pinimg.com/1200x/69/83/f7/6983f78c323ef3527a289ce0be003e3d.jpg" , "https://i.pinimg.com/736x/aa/9c/df/aa9cdfd0e9b5f1225545cf6c862bfce4.jpg" , "https://i.pinimg.com/736x/40/6e/98/406e98f57f164b4075c1ce597940a04c.jpg"]'}
 
 :trust-badges
@@ -200,7 +199,7 @@ The camels are gentle, patient, and frankly a bit dramatic about standing up and
 
 **The truth:** If you're after adrenaline, book the quad biking. If you're after something slower, more photogenic, and oddly peaceful, book the camel trek.
 
-:booking-card{title="Traditional Camel Trek & BBQ" price="300 MAD" link="/en/experiences/camel-trekking"}
+:booking-card{title="Traditional Camel Trek & BBQ" price="350 MAD" link="/en/experiences/camel-trekking"}
 
 ---
 

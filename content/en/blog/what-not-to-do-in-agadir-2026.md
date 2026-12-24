@@ -87,7 +87,7 @@ We see this mistake every single week. A tourist has a four-day long weekend in 
 
 :booking-card{title="Sunset Beach Horse Riding" price="350 MAD" link="/en/experiences/horse-riding"}
 
-:booking-card{title="Camel Trekking & Traditional BBQ" price="300 MAD" link="/en/experiences/camel-trekking"}
+:booking-card{title="Camel Trekking & Traditional BBQ" price="350 MAD" link="/en/experiences/camel-trekking"}
 
 ## Trap 6: Falling for "Friendly" Unofficial Guides Around Oufella & the Marina
 

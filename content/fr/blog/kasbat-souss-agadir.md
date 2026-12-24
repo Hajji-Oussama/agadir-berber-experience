@@ -1,14 +1,13 @@
 ---
 title: "Kasbat Souss Agadir : Le Guide Ultime du Complexe Artisanal Berbère"
 description: "Découvrez Kasbat Souss à Agadir : artisanat amazigh authentique, ateliers traditionnels, histoire et expériences de thé à la menthe."
+category: "guides"
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783101325/Design_sans_titre_27_w4jtjk.png"
 author: "Agadir Berber Team"
 date: "2026-08-19"
 sitemap:
-  loc: /fr/blog/kasbat-souss-agadir
-category: "guides"
+  loc: "/fr/blog/kasbat-souss-agadir"
 ---
-
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782839072/WhatsApp_Image_2026-06-29_at_3.27.59_PM_aranet.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095125/WhatsApp_Image_2026-06-29_at_3.27.56_PM_m7a9zv.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
 
 
@@ -61,7 +60,7 @@ Nous serions ravis de vous accueillir. Voici deux de nos expériences les plus p
 
 :booking-card{title="Aventure Quad Biking" price="400 MAD" link="/fr/experiences/quad-biking"}
 
-:booking-card{title="Balade à Dos de Chameau & BBQ" price="300 MAD" link="/fr/experiences/camel-trekking"}
+:booking-card{title="Balade à Dos de Chameau & BBQ" price="350 MAD" link="/fr/experiences/camel-trekking"}
 
 ## Questions Fréquentes
 

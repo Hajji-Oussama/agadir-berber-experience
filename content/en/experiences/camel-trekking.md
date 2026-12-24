@@ -2,13 +2,12 @@
 title: "Camel Trekking"
 description: "A magical desert journey at a gentle pace — through the Aghroud forest, along the Souss River, with mint tea and a BBQ feast."
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782844426/Gemini_Generated_Image_7wt0qr7wt0qr7wt0_1_1_ux4vit.png"
-price: 300
+price: 350
 duration: "2 hours"
 category: "desert"
 sitemap:
-  loc: /en/experiences/camel-trekking
+  loc: "/en/experiences/camel-trekking"
 ---
-
 :trust-badges
 
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782844426/Gemini_Generated_Image_7wt0qr7wt0qr7wt0_1_1_ux4vit.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783104090/b735f93a-f599-4e4a-8b07-3411b9fcb2c9_shxcod.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
@@ -28,7 +27,7 @@ The camels are patient, gentle and frankly a little dramatic about standing up a
 | **Duration** | 2 hours (including transport) |
 | **Location** | Aghroud forest & Souss River |
 | **Difficulty** | Easy — suitable for all ages |
-| **Price** | 300 MAD per person |
+| **Price** | 350 MAD per person |
 | **Pickup** | Free hotel pickup (Agadir & Taghazout) |
 | **Food & Drinks** | Mint tea & BBQ feast included |
 
@@ -97,6 +96,6 @@ Around 45 minutes to an hour of riding, with the whole experience (transport, br
 **Is it safe?**
 Very. Our camels are gentle and handled by experienced guides, and the forest trails are sheltered and easy. The dramatic standing-up moment is the only surprise — and it's all part of the fun.
 
-:booking-card{title="Traditional Camel Trek & BBQ" price="300 MAD" link="/en/experiences/camel-trekking"}
+:booking-card{title="Traditional Camel Trek & BBQ" price="350 MAD" link="/en/experiences/camel-trekking"}
 
 :share-buttons

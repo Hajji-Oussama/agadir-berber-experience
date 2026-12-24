@@ -98,7 +98,7 @@ The camels are gentle, patient, and frankly a bit dramatic about standing up and
 - Perfect for families — the pace is slow and the animals are bomb-proof
 - Slightly cooler in the forest, so it works well on hot afternoons
 
-:booking-card{title="Traditional Camel Trek & BBQ" price="300 MAD" link="/en/experiences/camel-trekking"}
+:booking-card{title="Traditional Camel Trek & BBQ" price="350 MAD" link="/en/experiences/camel-trekking"}
 
 ## 6. Take a Buggy Off-Road Into the Desert
 

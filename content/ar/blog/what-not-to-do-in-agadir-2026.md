@@ -85,7 +85,7 @@ sitemap:
 
 :booking-card{title="ركوب الخيل على الشاطئ وقت الغروب" price="350 MAD" link="/ar/experiences/horse-riding"}
 
-:booking-card{title="ركوب الجمال مع عشاء شواء تقليدي" price="300 MAD" link="/ar/experiences/camel-trekking"}
+:booking-card{title="ركوب الجمال مع عشاء شواء تقليدي" price="350 MAD" link="/ar/experiences/camel-trekking"}
 
 ## الفخ 6: الوقوع في فخ المرشدين غير المرخصين حول قصبة أوفلا والمارينا
 

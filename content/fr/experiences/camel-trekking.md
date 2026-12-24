@@ -2,13 +2,12 @@
 title: "Camel Trekking"
 description: "Un voyage désertique magique à un rythme doux — forêt d'Aghroud, rivière Souss, thé à la menthe et barbecue."
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782844426/Gemini_Generated_Image_7wt0qr7wt0qr7wt0_1_1_ux4vit.png"
-price: 300
+price: 350
 duration: "2 heures"
 category: "desert"
 sitemap:
-  loc: /fr/experiences/camel-trekking
+  loc: "/fr/experiences/camel-trekking"
 ---
-
 :trust-badges
 
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782844426/Gemini_Generated_Image_7wt0qr7wt0qr7wt0_1_1_ux4vit.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783104090/b735f93a-f599-4e4a-8b07-3411b9fcb2c9_shxcod.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
@@ -28,7 +27,7 @@ Les chameaux sont patients, gentils et un brin dramatiques quand il s'agit de se
 | **Durée** | 2 heures (transport inclus) |
 | **Lieu** | Forêt d'Aghroud & rivière Souss |
 | **Difficulté** | Facile — tous âges |
-| **Prix** | 300 MAD par personne |
+| **Prix** | 350 MAD par personne |
 | **Transfert** | Prise en charge gratuite à l'hôtel |
 | **Restauration** | Thé à la menthe & barbecue inclus |
 
@@ -97,6 +96,6 @@ Environ 45 minutes à une heure de chevauchée, pour une expérience complète (
 **Est-ce sûr ?**
 Très sûr. Nos chameaux sont doux et manipulés par des guides expérimentés, et les pistes forestières sont abritées et faciles. Le seul moment de surprise est le lever du chameau — et c'est tout le charme.
 
-:booking-card{title="Balade à Dos de Chameau & BBQ" price="300 MAD" link="/fr/experiences/camel-trekking"}
+:booking-card{title="Balade à Dos de Chameau & BBQ" price="350 MAD" link="/fr/experiences/camel-trekking"}
 
 :share-buttons

@@ -2,13 +2,12 @@
 title: "ركوب الجمال"
 description: "رحلة صحراوية سحرية بإيقاع هادئ — غابة أغرود، نهر سوس، شاي بالنعناع ومشاوي."
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782844426/Gemini_Generated_Image_7wt0qr7wt0qr7wt0_1_1_ux4vit.png"
-price: 300
+price: 350
 duration: "ساعتان"
 category: "desert"
 sitemap:
-  loc: /ar/experiences/camel-trekking
+  loc: "/ar/experiences/camel-trekking"
 ---
-
 :trust-badges
 
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1782844426/Gemini_Generated_Image_7wt0qr7wt0qr7wt0_1_1_ux4vit.png", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783104090/b735f93a-f599-4e4a-8b07-3411b9fcb2c9_shxcod.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095167/WhatsApp_Image_2026-06-29_at_3.27.50_PM_e4zhgg.jpg"]'}
@@ -28,7 +27,7 @@ sitemap:
 | **المدة** | ساعتان (النقل مشمول) |
 | **الموقع** | غابة أغرود ونهر سوس |
 | **الصعوبة** | سهلة — مناسبة لجميع الأعمار |
-| **الثمن** | 300 درهم للشخص |
+| **الثمن** | 350 درهم للشخص |
 | **النقل** | استقبال مجاني من الفندق |
 | **الطعام والشراب** | شاي بالنعناع ومشاوي مشمولان |
 
@@ -97,6 +96,6 @@ sitemap:
 **واش آمن؟**
 جداً. جمالنا لطيفة ويتعامل معها مرشدون خبراء، والمسالك الغابية محمية وسهلة. لحظة وقوف الجمل هي المفاجأة الوحيدة — وهي جزء من السحر.
 
-:booking-card{title="ركوب الجمال والمشاوي" price="300 درهم" link="/ar/experiences/camel-trekking"}
+:booking-card{title="ركوب الجمال والمشاوي" price="350 MAD" link="/ar/experiences/camel-trekking"}
 
 :share-buttons

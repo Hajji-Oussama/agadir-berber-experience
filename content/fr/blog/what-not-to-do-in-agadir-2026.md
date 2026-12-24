@@ -85,7 +85,7 @@ Nous observons cette erreur chaque semaine : un touriste disposant de quatre jou
 
 :booking-card{title="Balade à Cheval au Coucher du Soleil" price="350 MAD" link="/fr/experiences/horse-riding"}
 
-:booking-card{title="Balade à Dromadaire & Dîner Barbecue" price="300 MAD" link="/fr/experiences/camel-trekking"}
+:booking-card{title="Balade à Dromadaire & Dîner Barbecue" price="350 MAD" link="/fr/experiences/camel-trekking"}
 
 ## Piège 6 : Les faux guides insistants autour d'Oufella et de la Marina
 

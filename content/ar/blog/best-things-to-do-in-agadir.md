@@ -80,7 +80,7 @@ sitemap:
 - الثمن: **300 درهم**
 - مثالي للعائلات — إيقاع بطيء وحيوانات لطيفة
 
-:booking-card{title="ركوب الجمال والمشاوي" price="300 درهم" link="/ar/experiences/camel-trekking"}
+:booking-card{title="ركوب الجمال والمشاوي" price="350 MAD" link="/ar/experiences/camel-trekking"}
 
 ## 6. جولة البوجي في الصحراء
 
