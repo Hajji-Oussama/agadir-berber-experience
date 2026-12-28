@@ -1,12 +1,12 @@
 ---
 title: "رحلة في قلب النكهة والتراث المغربي الأصيل! 🇲🇦"
 description: "اكتشف سوق أكادير، اختر توابلك الطازجة، واطبخ طاجينًا تقليديًا مع شيف محترف في قصبة سوس. احجز درس الطبخ المغربي الأصيل اليوم!"
+category: "food-culture"
 image: "/images/experiences/whats-app-image-2026-10-18-at-6-35-25-am-1.webp"
 author: "Agadir Berber Team"
 date: "2026-10-18"
 sitemap:
   loc: "/ar/blog/a-journey-into-authentic-moroccan-flavor-heritage"
-category: "food-culture"
 ---
 :social-embed{platform="instagram" id="DaX04hIsX87"}
 
@@ -124,6 +124,6 @@ category: "food-culture"
 
 ## 8. احجز الآن واكتشف النكهات والتراث المغربي والأمازيغي الأصيل في رحلة لا تُنسى! ✨
 
-:booking-card{title="درس الطبخ المغربي وزيارة السوق" price="350 MAD" link="/ar/experiences/cooking-class"}
+:booking-card{title="درس الطبخ المغربي وزيارة السوق" price="400 MAD" link="/ar/experiences/cooking-class"}
 
 :share-buttons

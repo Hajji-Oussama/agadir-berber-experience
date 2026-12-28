@@ -107,9 +107,9 @@ sitemap:
 
 هذه ليست "أنشطة إضافية"، هذه هي أكادير الحقيقية: تعلّم شيئاً بدل أن تكتفي بمشاهدته من خلف زجاج.
 
-:booking-card{title="ورشة تعليم الفخار الأمازيغي" price="300 MAD" link="/ar/experiences/pottery-workshop"}
+:booking-card{title="ورشة تعليم الفخار الأمازيغي" price="250 MAD" link="/ar/experiences/pottery-workshop"}
 
-:booking-card{title="ورشة الطبخ المغربي وسوق الأحد" price="350 MAD" link="/ar/experiences/cooking-class"}
+:booking-card{title="ورشة الطبخ المغربي وسوق الأحد" price="400 MAD" link="/ar/experiences/cooking-class"}
 
 ## الفخ 9: حشر جدول اليوم بالأنشطة حتى الإرهاق
 

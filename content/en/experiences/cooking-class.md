@@ -2,13 +2,12 @@
 title: "Moroccan Cooking Class in Agadir: Souk Tour & Tagine"
 description: "Shop Souk El Had with a local guide, then master authentic Tagine and Couscous at Kasbat Souss. Hands-on Moroccan cooking class with full meal & mint tea."
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg"
-price: "350"
+price: 400
 duration: "4-5 hours"
 category: "cultural"
 sitemap:
   loc: "/en/experiences/cooking-class"
 ---
-
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783102855/WhatsApp_Image_2026-06-29_at_3.27.52_PM_flzd00.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783102851/WhatsApp_Image_2026-06-29_at_3.27.55_PM_pmu3u3.jpg"]'}
 
 :trust-badges
@@ -28,7 +27,7 @@ Our chefs are traditional home cooks, not actors in a studio kitchen. By the end
 | **Duration** | 4–5 hours (including market & meal) |
 | **Location** | Souk El Had & Kasbat Souss artisan complex |
 | **Difficulty** | Easy — no experience needed |
-| **Price** | 350 MAD per person |
+| **Price** | 400 MAD per person |
 | **Pickup** | Meeting point at Kasbat Souss (transport help available) |
 | **Food & Drinks** | Full meal you cook, dessert & mint tea included |
 
@@ -98,6 +97,6 @@ We keep groups small (max 8) so everyone gets hands-on time and personal attenti
 **What do we take home?**
 The recipes, the confidence to cook them, and a full belly. You'll also have made friends around the table — that's the Moroccan way.
 
-:booking-card{title="Cooking Masterclass" price="350 MAD" link="/en/experiences/cooking-class"}
+:booking-card{title="Cooking Masterclass" price="400 MAD" link="/en/experiences/cooking-class"}
 
 :share-buttons

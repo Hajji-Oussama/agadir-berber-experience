@@ -65,7 +65,7 @@ La transparence est la clé. Voici exactement ce que vous obtenez lorsque vous r
 | **Souvenir** | Votre propre pièce en céramique sculptée sur mesure |
 | **Transport** | Transfert hôtelier gratuit depuis Agadir & Taghazout |
 
-:booking-card{title="Atelier de Poterie Amazighe" price="300 MAD" link="/fr/experiences/pottery-workshop"}
+:booking-card{title="Atelier de Poterie Amazighe" price="250 MAD" link="/fr/experiences/pottery-workshop"}
 
 ## Parfait pour les Familles et les Groupes Créatifs
 

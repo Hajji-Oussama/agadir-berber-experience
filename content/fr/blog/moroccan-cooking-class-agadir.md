@@ -1,12 +1,12 @@
 ---
 title: "Atelier Cuisine Marocaine à Agadir : Souk El Had & Tajine"
 description: "Participez à un cours de cuisine marocaine de 4h à Agadir avec visite du Souk El Had. Préparez tajine, salades et thé à la menthe, 350 MAD, tout inclus."
+category: "food-culture"
 image: "/images/blog/moroccan-cooking-class-agadir.webp"
 author: "Agadir Berber Team"
 date: "2026-09-18"
 sitemap:
   loc: "/fr/blog/moroccan-cooking-class-agadir"
-category: "food-culture"
 ---
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783102855/WhatsApp_Image_2026-06-29_at_3.27.52_PM_flzd00.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783102851/WhatsApp_Image_2026-06-29_at_3.27.55_PM_pmu3u3.jpg"]'}
 
@@ -51,7 +51,7 @@ La cuisine est pensée pour le travail partagé, et le format s'adapte facilemen
 
 :group-promo{title="Couples, familles & groupes" discountAmount="50" condition="Tarifs réduits pour les enfants de 3 à 12 ans et les groupes de 4 personnes ou plus — signalez votre groupe lors de la réservation"}
 
-:booking-card{title="Masterclass Cuisine Marocaine" price="350 MAD" link="/fr/experiences/cooking-class"}
+:booking-card{title="Masterclass Cuisine Marocaine" price="400 MAD" link="/fr/experiences/cooking-class"}
 
 ## Comment trouver le camp de base Kasbat Souss et le marché ?
 

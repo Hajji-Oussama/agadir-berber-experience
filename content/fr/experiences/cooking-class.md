@@ -2,7 +2,7 @@
 title: "Cours de Cuisine Marocaine à Agadir : Souk & Tajine"
 description: "Visitez le Souk El Had avec un guide local et préparez un tajine et couscous traditionnels à la Kasbat Souss. Atelier authentique avec repas et thé inclus."
 image: "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg"
-price: "350"
+price: 400
 duration: "4-5 heures"
 category: "cultural"
 sitemap:
@@ -27,7 +27,7 @@ Nos chefs sont des cuisiniers de maison traditionnels, pas des acteurs dans une 
 | **Durée** | 4–5 heures (marché & repas inclus) |
 | **Lieu** | Souk El Had & complexe Kasbat Souss |
 | **Difficulté** | Facile — aucune expérience requise |
-| **Prix** | 350 MAD par personne |
+| **Prix** | 400 MAD par personne |
 | **Transfert** | Point de rendez-vous à Kasbat Souss (aide taxi possible) |
 | **Restauration** | Repas complet cuisiné, dessert & thé à la menthe |
 
@@ -97,6 +97,6 @@ Nous gardons des groupes réduits (8 maximum) pour que chacun cuisine et profite
 **Qu'emportons-nous ?**
 Les recettes, la confiance pour les refaire, et un ventre bien rempli. Et sans doute de nouveaux amis autour de la table — c'est la manière marocaine.
 
-:booking-card{title="Cours de Cuisine Marocaine" price="350 MAD" link="/fr/experiences/cooking-class"}
+:booking-card{title="Cours de Cuisine Marocaine" price="400 MAD" link="/fr/experiences/cooking-class"}
 
 :share-buttons

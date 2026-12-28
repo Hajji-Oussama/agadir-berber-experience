@@ -107,9 +107,9 @@ La corniche est bordée de restaurants "touristiques" affichant leurs menus en s
 
 Ce ne sont pas de simples "activités supplémentaires", c'est le véritable Agadir : apprendre quelque chose au lieu de se contenter de l'observer derrière une vitrine.
 
-:booking-card{title="Atelier d'Initiation à la Poterie Berbère" price="300 MAD" link="/fr/experiences/pottery-workshop"}
+:booking-card{title="Atelier d'Initiation à la Poterie Berbère" price="250 MAD" link="/fr/experiences/pottery-workshop"}
 
-:booking-card{title="Cours de Cuisine Marocaine & Souk El Had" price="350 MAD" link="/fr/experiences/cooking-class"}
+:booking-card{title="Cours de Cuisine Marocaine & Souk El Had" price="400 MAD" link="/fr/experiences/cooking-class"}
 
 ## Piège 9 : Surcharger son emploi du temps jusqu'à l'épuisement
 

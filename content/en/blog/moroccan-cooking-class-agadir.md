@@ -1,12 +1,12 @@
 ---
 title: "Moroccan Cooking Class in Agadir: Souk El Had & Tagine"
 description: "Join an authentic 4-hour Moroccan cooking class in Agadir with a Souk El Had market tour. Cook traditional Tagine, salads & mint tea with locals for 350 MAD."
+category: "food-culture"
 image: "/images/blog/moroccan-cooking-class-agadir.webp"
 author: "Agadir Berber Team"
 date: "2026-09-18"
 sitemap:
   loc: "/en/blog/moroccan-cooking-class-agadir"
-category: "food-culture"
 ---
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783102855/WhatsApp_Image_2026-06-29_at_3.27.52_PM_flzd00.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783102851/WhatsApp_Image_2026-06-29_at_3.27.55_PM_pmu3u3.jpg"]'}
 
@@ -51,7 +51,7 @@ The kitchen is built for shared work, and the format bends easily around who sho
 
 :group-promo{title="Couples, Families & Groups" discountAmount="50" condition="Reduced rates for children aged 3–12 and groups of 4 or more — mention your party when booking"}
 
-:booking-card{title="Moroccan Cooking Masterclass" price="350 MAD" link="/en/experiences/cooking-class"}
+:booking-card{title="Moroccan Cooking Masterclass" price="400 MAD" link="/en/experiences/cooking-class"}
 
 ## How do I find the Kasbat Souss basecamp and the market?
 

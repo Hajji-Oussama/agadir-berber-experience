@@ -66,7 +66,7 @@ sitemap:
 | **ماذا تأخذ معك** | قطعتك الخزفية المنحوتة حسب الطلب |
 | **النقل** | نقل مجاني من الفندق متاح من أكادير وتغازوت |
 
-:booking-card{title="ورشة الفخار الأمازيغي" price="300 MAD" link="/ar/experiences/pottery-workshop"}
+:booking-card{title="ورشة الفخار الأمازيغي" price="250 MAD" link="/ar/experiences/pottery-workshop"}
 
 ## مثالية للعائلات والمجموعات الإبداعية
 

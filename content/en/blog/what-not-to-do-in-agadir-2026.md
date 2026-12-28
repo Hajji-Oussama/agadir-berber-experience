@@ -111,9 +111,9 @@ The Agadir corniche is lined with multi-lingual tourist restaurants serving micr
 
 Contrast that with actually rolling up your sleeves and getting your hands dirty. Imagine sitting at a traditional kick-wheel in Kasbat Souss, learning to centre clay with an Amazigh master potter, and taking home the bowl you shaped yourself. Or navigating the chaotic, fragrant aisles of Souk El Had to buy your own spices, before heading to a real kitchen to cook a proper, slow-simmered tagine from scratch. This isn't just "an activity"; it's the cultural immersion you flew to Morocco to find.
 
-:booking-card{title="Amazigh Pottery Workshop" price="300 MAD" link="/en/experiences/pottery-workshop"}
+:booking-card{title="Amazigh Pottery Workshop" price="250 MAD" link="/en/experiences/pottery-workshop"}
 
-:booking-card{title="Moroccan Cooking Masterclass & Souk Visit" price="350 MAD" link="/en/experiences/cooking-class"}
+:booking-card{title="Moroccan Cooking Masterclass & Souk Visit" price="400 MAD" link="/en/experiences/cooking-class"}
 
 ## Trap 9: Packing Four High-Intensity Tours into Six Hours
 

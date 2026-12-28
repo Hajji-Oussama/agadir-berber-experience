@@ -101,9 +101,9 @@ sitemap:
 - خص 4–5 ساعات، السوق والوجبة مشمولين
 - غادي تاكل اللي تطبخ — تعال جوعان
 
-:booking-card{title="ورشة الطبخ المغربي" price="350 درهم" link="/ar/experiences/cooking-class"}
+:booking-card{title="ورشة الطبخ المغربي" price="400 MAD" link="/ar/experiences/cooking-class"}
 
-:booking-card{title="ورشة الفخار" price="300 MAD" link="/ar/experiences/pottery-workshop"}
+:booking-card{title="ورشة الفخار" price="250 MAD" link="/ar/experiences/pottery-workshop"}
 
 ## 8. سيرف في تغازوت
 

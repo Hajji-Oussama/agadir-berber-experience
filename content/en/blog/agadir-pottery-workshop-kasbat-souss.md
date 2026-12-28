@@ -79,9 +79,9 @@ Choose the experience that suits you best and discover the beauty of Moroccan cr
 | **Transportation** | Round-trip from Agadir only | Not specified |
 | **Takeaway** | Your own custom pottery piece | Your own creative masterpieces |
 
-:booking-card{title="Pottery Discovery Experience" price="300 DH" link="/en/experiences/pottery-workshop"}
+:booking-card{title="Pottery Discovery Experience" price="250 MAD" link="/en/experiences/pottery-workshop"}
 
-:booking-card{title="Pottery & Painting Experience" price="300 MAD" link="/en/experiences/pottery-workshop"}
+:booking-card{title="Pottery & Painting Experience" price="250 MAD" link="/en/experiences/pottery-workshop"}
 
 ## Perfect for Families, Couples & Groups
 

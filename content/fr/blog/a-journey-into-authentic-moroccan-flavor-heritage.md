@@ -1,12 +1,12 @@
 ---
 title: "Voyage au Cœur de la Saveur Marocaine Authentique ! 🇲🇦"
 description: "Explorez le souk d'Agadir, choisissez vos épices fraîches et cuisinez un tajine traditionnel avec un chef professionnel à Kasbah Souss. Réservez votre cours !"
+category: "food-culture"
 image: "/images/experiences/whats-app-image-2026-10-18-at-6-35-25-am.webp"
 author: "Agadir Berber Team"
 date: "2026-10-18"
 sitemap:
   loc: "/fr/blog/a-journey-into-authentic-moroccan-flavor-heritage"
-category: "food-culture"
 ---
 :social-embed{platform="instagram" id="DaX04hIsX87"}
 
@@ -124,6 +124,6 @@ Environ 5 heures, de la prise en charge au retour, incluant la visite du souk, l
 
 ## 8. Réservez Maintenant et Découvrez les Saveurs et le Patrimoine Marocains et Amazighs Authentiques lors d'un Voyage Inoubliable ! ✨
 
-:booking-card{title="Cours de Cuisine Marocaine & Visite du Souk" price="350 MAD" link="/fr/experiences/cooking-class"}
+:booking-card{title="Cours de Cuisine Marocaine & Visite du Souk" price="400 MAD" link="/fr/experiences/cooking-class"}
 
 :share-buttons

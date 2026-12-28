@@ -1,12 +1,12 @@
 ---
 title: "ورشة الطبخ المغربي في أكادير: جولة سوق الأحد وسر الطاجين"
 description: "انضم إلى ورشة طبخ مغربي أصيلة في أكادير: جولة سوق الأحد، تحضير الطاجين والسلطات والشاي بالنعناع مع مضيف محلي خبير. 4 ساعات، 350 درهم للشخص، والنقل مجاني."
+category: "food-culture"
 image: "/images/blog/moroccan-cooking-class-agadir.webp"
 author: "Agadir Berber Team"
 date: "2026-09-18"
 sitemap:
   loc: "/ar/blog/moroccan-cooking-class-agadir"
-category: "food-culture"
 ---
 :image-gallery{:images='["https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783095267/WhatsApp_Image_2026-06-29_at_3.27.53_PM_2_yuqsy5.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783102855/WhatsApp_Image_2026-06-29_at_3.27.52_PM_flzd00.jpg", "https://res.cloudinary.com/nczftcee/image/upload/f_auto,q_auto,w_1200,c_limit/v1783102851/WhatsApp_Image_2026-06-29_at_3.27.55_PM_pmu3u3.jpg"]'}
 
@@ -50,7 +50,7 @@ category: "food-culture"
 
 :group-promo{title="الأزواج والعائلات والمجموعات" discountAmount="50" condition="أسعار مخفضة للأطفال من 3 إلى 12 سنة والمجموعات من 4 أشخاص فأكثر — اذكر مجموعتك عند الحجز"}
 
-:booking-card{title="ورشة الطبخ المغربي التقليدي" price="350 درهم" link="/ar/experiences/cooking-class"}
+:booking-card{title="ورشة الطبخ المغربي التقليدي" price="400 MAD" link="/ar/experiences/cooking-class"}
 
 ## كيف أجد قاعدة قصبة سوس والسوق؟
 

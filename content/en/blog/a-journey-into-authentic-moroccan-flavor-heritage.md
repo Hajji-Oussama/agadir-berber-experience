@@ -1,12 +1,12 @@
 ---
 title: "A Journey into Authentic Moroccan Flavor & Heritage! 🇲🇦"
 description: "Explore the Agadir souk, handpick fresh spices, and cook a traditional tagine with a professional chef at Kasbah Souss. Book your Moroccan cooking class today!"
+category: "food-culture"
 image: "/images/experiences/whats-app-image-2026-10-18-at-6-35-25-am.webp"
 author: "Agadir Berber Team"
 date: "2026-10-18"
 sitemap:
   loc: "/en/blog/a-journey-into-authentic-moroccan-flavor-heritage"
-category: "food-culture"
 ---
 :trust-badges
 
@@ -122,6 +122,6 @@ About 5 hours from pickup to drop-off, including the souk visit, cooking class, 
 
 ## 8. Book Now and Discover Authentic Moroccan and Amazigh Flavors and Heritage in One Unforgettable Journey! ✨
 
-:booking-card{title="Moroccan Cooking Masterclass & Souk Visit" price="350 MAD" link="/en/experiences/cooking-class"}
+:booking-card{title="Moroccan Cooking Masterclass & Souk Visit" price="400 MAD" link="/en/experiences/cooking-class"}
 
 :share-buttons

@@ -103,9 +103,9 @@ Un cours de cuisine à Agadir n'est pas une démonstration où l'on regarde. C'e
 - Prévoyez 4–5 heures, marché et repas compris
 - Vous mangerez ce que vous cuisinez — venez affamé
 
-:booking-card{title="Cours de Cuisine Marocaine" price="350 MAD" link="/fr/experiences/cooking-class"}
+:booking-card{title="Cours de Cuisine Marocaine" price="400 MAD" link="/fr/experiences/cooking-class"}
 
-:booking-card{title="Atelier de Poterie" price="300 MAD" link="/fr/experiences/pottery-workshop"}
+:booking-card{title="Atelier de Poterie" price="250 MAD" link="/fr/experiences/pottery-workshop"}
 
 ## 8. Surf à Taghazout
 
